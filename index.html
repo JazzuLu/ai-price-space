@@ -332,6 +332,14 @@
       @media (prefers-color-scheme: dark) {
         .risk-tag { background: rgb(69 26 3); color: rgb(252 211 77); }
       }
+      /* 规格旁路 JSON（assets/spec-<slug>.json）筛选区与行标签（步骤 4） */
+      .spec-filters { margin-top: 10px; }
+      .spec-facet { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
+      .spec-facet:first-child { margin-top: 2px; }
+      .spec-facet-label { flex-shrink: 0; padding-top: 7px; font-size: 12.5px; font-weight: 600; color: hsl(var(--foreground)); white-space: nowrap; }
+      .spec-facet-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+      .spec-notice { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+      .spec-tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
       .shop-group.is-demoted { opacity: .72; background: hsl(var(--secondary) / .28); }
 
       @media (max-width: 639.98px) {
@@ -527,6 +535,7 @@
             </div>
           </div>
 
+          <div id="detail-spec-filters" class="spec-filters" hidden></div>
           <div id="detail-body" class="mt-3 rounded-lg border bg-card shadow-sm overflow-hidden"></div>
           <div class="text-center mt-4">
             <button id="detail-more" type="button" class="h-9 px-4 rounded-lg border bg-card text-sm font-medium shadow-sm hover:bg-accent transition" hidden>显示更多店铺</button>
@@ -749,6 +758,15 @@
         var expandedShops = {};
         var detailShopGroupMap = {};
 
+        // 规格旁路 JSON（assets/spec-<slug>.json）状态（步骤 4，见 §5.2）
+        var specsCache = {};        // slug -> { facets, facetsById, titles: Map, hotwords } | null（null = 404/损坏负缓存）
+        var specsLoading = {};      // slug -> true（请求中）
+        var lastSpecSlug = '';
+        var specSel = {};           // dimId -> valueId（single）或 [valueId]（multi_and）
+        var specIncludeMulti = false; // 含多档起价
+        var specIncludeUnknown = false; // 包含未注明
+        var specHotwords = [];      // 已选高频词（原词大小写）
+
         // 筛选与排序状态
         var prodSort = 'default';   // 'default' | 'price' | 'count'
         var offerSort = '';         // '' | 'asc' | 'desc'
@@ -827,6 +845,7 @@
           detailBadges: $('detail-badges'), detailTitle: $('detail-title'), detailSub: $('detail-sub'), detailMeta: $('detail-meta'),
           detailOfficialRef: $('detail-official-ref'),
           detailPlatformPills: $('detail-platform-pills'), detailSortGroup: $('detail-sort-group'),
+          detailSpecFilters: $('detail-spec-filters'),
           toggleWarranty: $('toggle-warranty'), toggleClean: $('toggle-clean'),
           detailFilterBtn: $('detail-filter-btn'), detailFilterBadge: $('detail-filter-badge'),
           detailBody: $('detail-body'), detailMore: $('detail-more'), detailCount: $('detail-count'),
@@ -1212,6 +1231,20 @@
             if (onlyWarranty) add('warranty', '质保', '只看质保');
             if (excludeRisky) add('clean', '过滤', '仅看正常主价');
           }
+          if (viewMode === 'detail' && specsCache[detailSlug]) {
+            var sd = specsCache[detailSlug];
+            sd.facets.forEach(function (f) {
+              var sel = specSel[f.id];
+              if (sel === undefined) return;
+              var lab = Array.isArray(sel)
+                ? sel.map(function (v) { return facetValueLabel(f, v); }).filter(Boolean).join('、')
+                : facetValueLabel(f, sel);
+              if (lab) add('spec-' + f.id, f.label, lab);
+            });
+            if (specIncludeMulti) add('spec-multi', '多档', '含多档起价');
+            if (specIncludeUnknown) add('spec-unknown', '未注明', '包含未注明');
+            specHotwords.forEach(function (w) { add('hotword:' + w, '高频词', w); });
+          }
           els.activeChips.innerHTML = chips.join('') + (chips.length ? '<button type="button" class="clear-all-btn" data-clear="all">全部清除</button>' : '');
           els.activeChips.hidden = !chips.length;
         }
@@ -1534,7 +1567,7 @@
             var rBuyUrl = r.item_url || r.shop_url || '';
             var rExitAttrs = ' data-exit data-title="' + esc(r.title) + '" data-platform="' + esc(r.platform) + '" data-price="' + (r.price != null ? r.price : '') + '"';
             html += '<div class="shop-spec-row">' +
-              '<div class="shop-spec-badges flex items-center gap-1.5 flex-wrap">' + stockHtml(r.stock) + offerRiskTagsHtml(r) +
+              '<div class="shop-spec-badges flex items-center gap-1.5 flex-wrap">' + stockHtml(r.stock) + offerRiskTagsHtml(r) + specTagsHtml(r) +
               '<span class="inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-muted-foreground">' + esc(r.source) + '</span></div>' +
               '<div class="shop-spec-title">' + esc(r.title) +
               '<div class="shop-spec-meta">' +
@@ -1551,9 +1584,246 @@
           return html;
         }
 
+        // ---- 规格旁路 JSON（步骤 4，通用 Schema 驱动，见 plan §5.2） ----
+        function normTitle(t) { return (t || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+        function ensureSpecs(slug) {
+          if (!slug) return;
+          if (Object.prototype.hasOwnProperty.call(specsCache, slug)) return;
+          if (specsLoading[slug]) return;
+          specsLoading[slug] = true;
+          fetchJson('assets/spec-' + slug + '.json', 'no-cache').then(function (data) {
+            delete specsLoading[slug];
+            if (data && Array.isArray(data.facets) && data.titles && typeof data.titles === 'object') {
+              var titlesMap = new Map();
+              Object.keys(data.titles).forEach(function (k) { titlesMap.set(k, data.titles[k]); });
+              var byId = {};
+              data.facets.forEach(function (f) { byId[f.id] = f; });
+              specsCache[slug] = { facets: data.facets, facetsById: byId, titles: titlesMap, hotwords: Array.isArray(data.hotwords) ? data.hotwords : [] };
+            } else {
+              specsCache[slug] = null;
+            }
+            if (detailSlug === slug) renderAll(false);
+          }).catch(function () {
+            delete specsLoading[slug];
+            specsCache[slug] = null;
+            if (detailSlug === slug) renderAll(false);
+          });
+        }
+        function specFor(r) {
+          var d = specsCache[detailSlug];
+          if (!d || !d.titles) return null;
+          return d.titles.get(normTitle(r.title)) || null;
+        }
+        function facetById(dimId) {
+          var d = specsCache[detailSlug];
+          if (!d || !d.facetsById) return undefined;
+          return d.facetsById[dimId];
+        }
+        function facetValueLabel(facet, v) {
+          if (!facet || !facet.values) return String(v);
+          for (var i = 0; i < facet.values.length; i++) {
+            if (String(facet.values[i].id) === String(v)) return facet.values[i].label || String(v);
+          }
+          return String(v);
+        }
+        function hasSpecSelection() {
+          for (var k in specSel) return true;
+          return false;
+        }
+        // 四条通用匹配规则（§4.4，agy 裁定 B3）：返回 'match' | 'no' | 'unknown'
+        function specDimMatches(spec, facet, selected) {
+          var val = spec ? spec[facet.id] : undefined;
+          if (val === undefined || val === null) return 'unknown';
+          if (facet.value_type === 'scalar') {
+            return String(val) === String(selected) ? 'match' : 'no';
+          }
+          if (!Array.isArray(val)) return 'unknown';
+          if (val.length === 0) return 'unknown'; // 空数组 = 未注明
+          if (facet.select === 'multi_and') {
+            return selected.every(function (v) { return val.some(function (x) { return String(x) === String(v); }); }) ? 'match' : 'no';
+          }
+          if (facet.multi_tier_toggle) {
+            if (val.length === 1 && String(val[0]) === String(selected)) return 'match';
+            if (specIncludeMulti && val.some(function (x) { return String(x) === String(selected); })) return 'match';
+            return 'no';
+          }
+          return val.some(function (x) { return String(x) === String(selected); }) ? 'match' : 'no';
+        }
+        function specDimsPass(spec, skipDimId) {
+          for (var dimId in specSel) {
+            if (dimId === skipDimId) continue;
+            var facet = facetById(dimId);
+            if (!facet) continue;
+            var res = specDimMatches(spec, facet, specSel[dimId]);
+            if (res === 'no') return false;
+            if (res === 'unknown' && !specIncludeUnknown) return false;
+          }
+          return true;
+        }
+        function specHotwordsPass(r) {
+          if (!specHotwords.length) return true;
+          var t = (r.title || '').toLowerCase();
+          for (var i = 0; i < specHotwords.length; i++) {
+            if (t.indexOf(specHotwords[i].toLowerCase()) === -1) return false;
+          }
+          return true;
+        }
+        function specRowPass(spec, r) {
+          var d = specsCache[detailSlug];
+          if (!d) return true;
+          for (var dimId in specSel) {
+            var facet = facetById(dimId);
+            if (!facet) continue;
+            var res = specDimMatches(spec, facet, specSel[dimId]);
+            if (res === 'no') return false;
+            if (res === 'unknown' && !specIncludeUnknown) return false;
+          }
+          if (!specHotwordsPass(r)) return false;
+          return true;
+        }
+        function specCountFor(specBaseRows, rowSpecs, facet, valueId) {
+          var n = 0;
+          for (var i = 0; i < specBaseRows.length; i++) {
+            if (!specHotwordsPass(specBaseRows[i])) continue;
+            if (!specDimsPass(rowSpecs[i], facet.id)) continue;
+            var spec = rowSpecs[i];
+            var val = spec ? spec[facet.id] : undefined;
+            if (val === undefined || val === null) continue;
+            if (facet.value_type === 'scalar') {
+              if (String(val) === String(valueId)) n++;
+            } else if (Array.isArray(val)) {
+              if (facet.multi_tier_toggle && !specIncludeMulti) {
+                if (val.length === 1 && String(val[0]) === String(valueId)) n++;
+              } else {
+                for (var j = 0; j < val.length; j++) {
+                  if (String(val[j]) === String(valueId)) { n++; break; }
+                }
+              }
+            }
+          }
+          return n;
+        }
+        function specHiddenUnknownCount(specBaseRows, rowSpecs) {
+          if (!hasSpecSelection()) return 0;
+          var n = 0;
+          for (var i = 0; i < specBaseRows.length; i++) {
+            if (!specHotwordsPass(specBaseRows[i])) continue;
+            var spec = rowSpecs[i];
+            var unknown = false, ok = true;
+            for (var dimId in specSel) {
+              var facet = facetById(dimId);
+              if (!facet) continue;
+              var res = specDimMatches(spec, facet, specSel[dimId]);
+              if (res === 'unknown') unknown = true;
+              else if (res === 'no') { ok = false; break; }
+            }
+            if (ok && unknown) n++;
+          }
+          return n;
+        }
+        function specMultiCount(specBaseRows, rowSpecs, facet) {
+          var sel = specSel[facet.id];
+          if (sel === undefined) return 0;
+          var n = 0;
+          for (var i = 0; i < specBaseRows.length; i++) {
+            if (!specHotwordsPass(specBaseRows[i])) continue;
+            if (!specDimsPass(rowSpecs[i], facet.id)) continue;
+            var spec = rowSpecs[i];
+            var val = spec ? spec[facet.id] : null;
+            if (Array.isArray(val) && val.length > 1 && val.some(function (x) { return String(x) === String(sel); })) n++;
+          }
+          return n;
+        }
+        function renderSpecFilters(specBaseRows, rowSpecs) {
+          var d = specsCache[detailSlug];
+          if (!d) {
+            els.detailSpecFilters.hidden = true;
+            els.detailSpecFilters.innerHTML = '';
+            return;
+          }
+          var html = '';
+          d.facets.forEach(function (facet) {
+            var pills = '';
+            facet.values.forEach(function (v) {
+              var n = specCountFor(specBaseRows, rowSpecs, facet, v.id);
+              var sel = specSel[facet.id];
+              var active = facet.select === 'multi_and'
+                ? (Array.isArray(sel) && sel.indexOf(v.id) !== -1)
+                : (sel !== undefined && String(sel) === String(v.id));
+              pills += '<button type="button" class="pill-btn' + (active ? ' is-active' : '') + '" data-spec-dim="' + esc(facet.id) + '" data-spec-val="' + esc(v.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(v.label) + ' <span class="tab-count">' + n.toLocaleString('zh-CN') + '</span></button>';
+            });
+            html += '<div class="spec-facet"><span class="spec-facet-label">' + esc(facet.label) + '</span><div class="spec-facet-pills">' + pills + '</div></div>';
+          });
+          var toggleFacet = null;
+          d.facets.forEach(function (f) { if (f.multi_tier_toggle) toggleFacet = f; });
+          if (toggleFacet && specSel[toggleFacet.id] !== undefined) {
+            var m = specMultiCount(specBaseRows, rowSpecs, toggleFacet);
+            if (m > 0 || specIncludeMulti) {
+              html += '<div class="spec-notice"><button type="button" class="pill-btn' + (specIncludeMulti ? ' is-active' : '') + '" data-spec-multi="' + esc(toggleFacet.id) + '" aria-pressed="' + (specIncludeMulti ? 'true' : 'false') + '">含多档起价（+' + m.toLocaleString('zh-CN') + '）</button></div>';
+            }
+          }
+          var nUnknown = specHiddenUnknownCount(specBaseRows, rowSpecs);
+          if (nUnknown > 0) {
+            var noticeText = specIncludeUnknown
+              ? '已包含 ' + nUnknown.toLocaleString('zh-CN') + ' 条未注明所选规格的报价'
+              : '已隐藏 ' + nUnknown.toLocaleString('zh-CN') + ' 条未注明所选规格的报价';
+            html += '<div class="spec-notice"><span>' + noticeText + '</span><button type="button" class="pill-btn' +
+              (specIncludeUnknown ? ' is-active' : '') + '" data-spec-unknown="1" aria-pressed="' +
+              (specIncludeUnknown ? 'true' : 'false') + '">包含未注明</button></div>';
+          }
+          if (d.hotwords && d.hotwords.length) {
+            var chips = '';
+            d.hotwords.forEach(function (hw) {
+              var active = specHotwords.indexOf(hw.word) !== -1;
+              chips += '<button type="button" class="pill-btn' + (active ? ' is-active' : '') + '" data-hotword="' + esc(hw.word) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(hw.word) + ' <span class="tab-count">' + (hw.count || 0).toLocaleString('zh-CN') + '</span></button>';
+            });
+            html += '<div class="spec-facet"><span class="spec-facet-label">高频词</span><div class="spec-facet-pills">' + chips + '</div></div>';
+          }
+          els.detailSpecFilters.innerHTML = html;
+          els.detailSpecFilters.hidden = false;
+        }
+        function specTagsHtml(r) {
+          var d = specsCache[detailSlug];
+          if (!d) return '';
+          var spec = specFor(r);
+          if (!spec) return '';
+          var tags = [];
+          d.facets.forEach(function (facet) {
+            var val = spec[facet.id];
+            if (val === undefined || val === null) return;
+            if (facet.value_type === 'scalar') {
+              var lab = facetValueLabel(facet, val);
+              if (lab) tags.push(lab);
+              return;
+            }
+            if (!Array.isArray(val) || !val.length) return;
+            var labs = val.map(function (x) { return facetValueLabel(facet, x); }).filter(Boolean);
+            if (!labs.length) return;
+            if (facet.multi_tier_toggle && val.length > 1) {
+              // 多档：写全档位并追加“多档起价”，如 3/6/12个月·多档起价
+              var firstLab = facetValueLabel(facet, val[0]);
+              var unit = firstLab.slice(String(val[0]).length);
+              var allSameUnit = unit && val.every(function (x) {
+                return facetValueLabel(facet, x).slice(String(x).length) === unit;
+              });
+              tags.push(allSameUnit ? val.join('/') + unit + '·多档起价' : labs.join('/') + '·多档起价');
+            } else {
+              tags.push(labs.join(' / '));
+            }
+          });
+          if (!tags.length) return '';
+          return tags.map(function (t) { return '<span class="risk-tag">' + esc(t) + '</span>'; }).join('');
+        }
+        function specTagsBlock(r) {
+          var t = specTagsHtml(r);
+          return t ? '<div class="spec-tags-row">' + t + '</div>' : '';
+        }
+
         function renderDetailView() {
           els.catalogView.hidden = true;
           els.detailView.hidden = false;
+
+          ensureSpecs(detailSlug);
 
           var prodAllRows = items.filter(function (r) { return r.product === detailSlug; });
           var label = detailSlug, vendor = '', category = '';
@@ -1580,7 +1850,10 @@
             return true;
           });
           renderPlatformPills(els.detailPlatformPills, baseRows);
-          var rows = activePlatform ? baseRows.filter(function (r) { return r.platform === activePlatform; }) : baseRows;
+          var specBaseRows = activePlatform ? baseRows.filter(function (r) { return r.platform === activePlatform; }) : baseRows;
+          var rowSpecs = specBaseRows.map(specFor);
+          renderSpecFilters(specBaseRows, rowSpecs);
+          var rows = specBaseRows.filter(function (r, i) { return specRowPass(rowSpecs[i], r); });
           els.drawerDone.textContent = '查看 ' + rows.length.toLocaleString('zh-CN') + ' 条报价';
 
           // 官方定价参考锚点 + 主流中位价
@@ -1701,7 +1974,7 @@
                 (b.observed_at ? '<span class="text-xs text-muted-foreground" title="' + esc(fmtTime(b.observed_at)) + '">' + esc(relTime(b.observed_at)) + '</span>' : '') +
                 (isStale(b.observed_at) ? '<span class="inline-flex items-center rounded-md bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400 px-1.5 py-0.5 font-mono text-[10.5px] font-medium">待核验</span>' : '') +
                 '</div>' +
-                '<div class="shop-main-title">' + esc(b.title) + '</div>' +
+                '<div class="shop-main-title">' + esc(b.title) + '</div>' + specTagsBlock(b) +
                 '</div>' +
                 '<div class="shop-main-right">' +
                 '<div class="shop-price-box">' +
@@ -1748,7 +2021,7 @@
             html += '<tr class="border-b last:border-b-0">' +
               '<td class="px-3.5 py-3 whitespace-nowrap">' + stockHtml(r.stock) + '</td>' +
               '<td class="px-3.5 py-3" data-label="店铺">' + shopHtml + '</td>' +
-              '<td class="px-3.5 py-3 break-words leading-snug">' + esc(r.title) + '</td>' +
+              '<td class="px-3.5 py-3 break-words leading-snug">' + esc(r.title) + specTagsBlock(r) + '</td>' +
               '<td class="px-3.5 py-3 whitespace-nowrap" data-label="价格"><span class="font-mono tabular text-base font-bold">¥' + fmtPrice(r.price) + '</span></td>' +
               '<td class="px-3.5 py-3 whitespace-nowrap text-muted-foreground" data-label="更新"><span title="' + esc(fmtTime(r.observed_at)) + '">' + esc(relTime(r.observed_at) || '—') + '</span></td>' +
               '<td class="td-action px-3.5 py-3 whitespace-nowrap text-right">' +
@@ -1765,6 +2038,14 @@
         }
 
         function renderAll(keepPage) {
+          // 规格筛选状态：切商品/离开详情页时重置（覆盖返回列表 / 切 tab / popstate / 详情页间切换）
+          if (viewMode !== 'detail' && lastSpecSlug !== '') {
+            lastSpecSlug = '';
+            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false; specHotwords = [];
+          } else if (viewMode === 'detail' && lastSpecSlug !== detailSlug) {
+            lastSpecSlug = detailSlug;
+            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false; specHotwords = [];
+          }
           renderPrimaryTabs();
           renderSubPills();
           paintModeControls();
@@ -1960,6 +2241,7 @@
           setRefreshing(true);
           if (!isRefresh) { els.loading.hidden = false; els.loading.textContent = '正在加载报价数据…'; }
           var seq = ++loadSeq;
+          if (isRefresh) { specsCache = {}; specsLoading = {}; }
           try {
             var data;
             // GitHub Pages 布局：清单在根目录 data.json；空间构建里清单在 assets/ 下，
@@ -2097,6 +2379,58 @@
         }
         els.allPlatformPills.addEventListener('click', handlePlatformPillClick);
         els.detailPlatformPills.addEventListener('click', handlePlatformPillClick);
+        els.detailSpecFilters.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+          if (!btn) return;
+          var dim = btn.getAttribute('data-spec-dim');
+          var val = btn.getAttribute('data-spec-val');
+          var multi = btn.getAttribute('data-spec-multi');
+          var unknown = btn.getAttribute('data-spec-unknown');
+          var hw = btn.getAttribute('data-hotword');
+          var refocus = null;
+          if (dim !== null && val !== null) {
+            var facet = facetById(dim);
+            if (!facet) return;
+            if (facet.select === 'multi_and') {
+              var arr = Array.isArray(specSel[dim]) ? specSel[dim].slice() : [];
+              var ix = arr.indexOf(val);
+              if (ix !== -1) arr.splice(ix, 1); else arr.push(val);
+              if (arr.length) specSel[dim] = arr; else delete specSel[dim];
+            } else {
+              if (specSel[dim] !== undefined && String(specSel[dim]) === String(val)) {
+                delete specSel[dim];
+                if (facet.multi_tier_toggle) specIncludeMulti = false;
+              } else {
+                specSel[dim] = val;
+              }
+            }
+            if (!hasSpecSelection()) specIncludeUnknown = false;
+            refocus = { dim: dim, val: val };
+          } else if (multi !== null) {
+            specIncludeMulti = !specIncludeMulti;
+            refocus = { multi: multi };
+          } else if (unknown !== null) {
+            specIncludeUnknown = !specIncludeUnknown;
+            refocus = { unknown: '1' };
+          } else if (hw !== null) {
+            var hix = specHotwords.indexOf(hw);
+            if (hix !== -1) specHotwords.splice(hix, 1); else specHotwords.push(hw);
+            refocus = { hotword: hw };
+          } else return;
+          renderAll(false);
+          if (refocus) {
+            var btns = els.detailSpecFilters.querySelectorAll('button');
+            for (var i = 0; i < btns.length; i++) {
+              var b = btns[i];
+              var match = false;
+              if (refocus.dim) match = b.getAttribute('data-spec-dim') === refocus.dim && b.getAttribute('data-spec-val') === refocus.val;
+              else if (refocus.multi) match = b.getAttribute('data-spec-multi') === refocus.multi;
+              else if (refocus.unknown) match = b.getAttribute('data-spec-unknown') === refocus.unknown;
+              else if (refocus.hotword) match = b.getAttribute('data-hotword') === refocus.hotword;
+              if (match) { b.focus(); break; }
+            }
+          }
+        });
 
         function handleOfferSortClick(e) {
           var btn = e.target && e.target.closest ? e.target.closest('button[data-offer-sort]') : null;
@@ -2162,6 +2496,7 @@
             activePlatform = ''; activeSource = '';
             els.drawerShop.value = ''; els.drawerPMin.value = ''; els.drawerPMax.value = '';
             onlyWarranty = false; excludeRisky = false;
+            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false; specHotwords = [];
             if (viewMode !== 'detail') { activeTab = ''; activeSub = ''; }
           } else if (key === 'q') { els.q.value = ''; els.qClear.hidden = true; }
           else if (key === 'tab') { activeTab = ''; activeSub = ''; }
@@ -2173,6 +2508,20 @@
           else if (key === 'price') { els.drawerPMin.value = ''; els.drawerPMax.value = ''; }
           else if (key === 'warranty') { onlyWarranty = false; }
           else if (key === 'clean') { excludeRisky = false; }
+          else if (key === 'spec-multi') { specIncludeMulti = false; }
+          else if (key === 'spec-unknown') { specIncludeUnknown = false; }
+          else if (key.indexOf('spec-') === 0) {
+            var dimId = key.slice(5);
+            delete specSel[dimId];
+            var cf = facetById(dimId);
+            if (cf && cf.multi_tier_toggle) specIncludeMulti = false;
+            if (!hasSpecSelection()) specIncludeUnknown = false;
+          }
+          else if (key.indexOf('hotword:') === 0) {
+            var hw = key.slice(8);
+            var hix = specHotwords.indexOf(hw);
+            if (hix !== -1) specHotwords.splice(hix, 1);
+          }
           syncUrl(false);
           renderAll(false);
         });
