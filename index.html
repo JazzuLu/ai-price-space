@@ -334,6 +334,11 @@
       }
       /* 规格旁路 JSON（assets/spec-<slug>.json）筛选区与行标签（步骤 4） */
       .spec-filters { margin-top: 10px; }
+      /* 规格筛选折叠开关（灰测反馈：手机上规格区太长，默认收起；桌面默认展开） */
+      .spec-toggle { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 10px; padding: 8px 10px; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); font-size: 13px; font-weight: 600; color: hsl(var(--foreground)); text-align: left; }
+      .spec-toggle:hover { background: hsl(var(--accent)); }
+      .spec-toggle .spec-toggle-chev { margin-left: auto; display: inline-block; transition: transform .15s ease; color: hsl(var(--muted-foreground)); }
+      .spec-toggle[aria-expanded="true"] .spec-toggle-chev { transform: rotate(180deg); }
       .spec-facet { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
       .spec-facet:first-child { margin-top: 2px; }
       .spec-facet-label { flex-shrink: 0; padding-top: 7px; font-size: 12.5px; font-weight: 600; color: hsl(var(--foreground)); white-space: nowrap; }
@@ -420,7 +425,7 @@
             <button id="q-clear" type="button" class="search-clear" aria-label="清空搜索" hidden>×</button>
           </div>
           <label class="stock-pill">
-            <input id="in-stock" type="checkbox" class="switch-input" aria-label="只看有货" aria-checked="false" />
+            <input id="in-stock" type="checkbox" class="switch-input" aria-label="只看有货" aria-checked="true" checked />
             <span class="switch" aria-hidden="true"></span>
             <span><span class="hidden sm:inline">只看</span>有货</span>
           </label>
@@ -535,6 +540,11 @@
             </div>
           </div>
 
+          <button id="spec-filter-toggle" type="button" class="spec-toggle" hidden aria-expanded="false" aria-controls="detail-spec-filters">
+            <span>规格筛选</span>
+            <span id="spec-filter-count" class="tab-count" hidden></span>
+            <span class="spec-toggle-chev" aria-hidden="true">▾</span>
+          </button>
           <div id="detail-spec-filters" class="spec-filters" hidden></div>
           <div id="detail-body" class="mt-3 rounded-lg border bg-card shadow-sm overflow-hidden"></div>
           <div class="text-center mt-4">
@@ -766,6 +776,10 @@
         var specIncludeMulti = false; // 含多档起价
         var specIncludeUnknown = false; // 包含未注明
         var specHotwords = [];      // 已选高频词（原词大小写）
+        // 规格筛选折叠状态（灰测反馈）：默认按屏幕宽度——手机（<640px）收起、桌面展开；用户手动点过开关后不再按宽度重置
+        var specFiltersUserSet = false;
+        function defaultSpecExpanded() { return window.matchMedia ? window.matchMedia('(min-width: 640px)').matches : true; }
+        var specFiltersExpanded = defaultSpecExpanded();
 
         // 筛选与排序状态
         var prodSort = 'default';   // 'default' | 'price' | 'count'
@@ -846,6 +860,7 @@
           detailOfficialRef: $('detail-official-ref'),
           detailPlatformPills: $('detail-platform-pills'), detailSortGroup: $('detail-sort-group'),
           detailSpecFilters: $('detail-spec-filters'),
+          specFilterToggle: $('spec-filter-toggle'), specFilterCount: $('spec-filter-count'),
           toggleWarranty: $('toggle-warranty'), toggleClean: $('toggle-clean'),
           detailFilterBtn: $('detail-filter-btn'), detailFilterBadge: $('detail-filter-badge'),
           detailBody: $('detail-body'), detailMore: $('detail-more'), detailCount: $('detail-count'),
@@ -1037,7 +1052,7 @@
           return tb - ta;
         }
 
-        // URL 状态同步（支持 ?platform=... & ?sub=... & ?product=... & ?view=all & ?q=... & ?stock=1）
+        // URL 状态同步（支持 ?platform=... & ?sub=... & ?product=... & ?view=all & ?q=... & ?stock=0；只看有货默认开，只在关掉时写 stock=0）
         function normalizeTabParam(raw) {
           if (!raw) return '';
           var low = String(raw).trim().toLowerCase();
@@ -1052,7 +1067,7 @@
             var vw = sp.get('view') || '';
             els.q.value = sp.get('q') || '';
             els.qClear.hidden = !els.q.value;
-            els.inStock.checked = sp.get('stock') === '1';
+            els.inStock.checked = sp.get('stock') !== '0';
             els.inStock.setAttribute('aria-checked', els.inStock.checked ? 'true' : 'false');
             if (prod) {
               detailSlug = prod;
@@ -1073,7 +1088,7 @@
             else if (viewMode === 'all') sp.set('view', 'all');
             var kw = els.q.value.trim();
             if (kw) sp.set('q', kw);
-            if (els.inStock.checked) sp.set('stock', '1');
+            if (!els.inStock.checked) sp.set('stock', '0');
             var qs = sp.toString();
             var nextUrl = window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '');
             var curUrl = window.location.pathname + window.location.search + (window.location.hash || '');
@@ -1219,7 +1234,7 @@
             add('tab', '大类', activeTab);
             add('sub', '分类', activeSub);
           }
-          if (els.inStock.checked) add('stock', '库存', '只看有货');
+          if (!els.inStock.checked) add('stock', '库存', '含缺货');
           if (viewMode !== 'products') {
             add('platform', '平台', activePlatform);
             add('source', '来源', activeSource);
@@ -1734,11 +1749,34 @@
           }
           return n;
         }
+        function specActiveCount() {
+          var n = 0;
+          for (var k in specSel) {
+            var v = specSel[k];
+            n += Array.isArray(v) ? v.length : 1;
+          }
+          n += specHotwords.length;
+          if (specIncludeMulti) n++;
+          if (specIncludeUnknown) n++;
+          return n;
+        }
+        // 规格筛选折叠开关的可见性：无旁路数据时开关与筛选区一起隐藏；有数据时开关常驻，筛选区按 specFiltersExpanded 显隐
+        function applySpecFiltersVisibility() {
+          var d = specsCache[detailSlug];
+          if (!d) { els.specFilterToggle.hidden = true; els.detailSpecFilters.hidden = true; return; }
+          els.specFilterToggle.hidden = false;
+          els.specFilterToggle.setAttribute('aria-expanded', specFiltersExpanded ? 'true' : 'false');
+          var n = specActiveCount();
+          els.specFilterCount.hidden = n === 0;
+          els.specFilterCount.textContent = n > 0 ? '已选 ' + n : '';
+          els.detailSpecFilters.hidden = !specFiltersExpanded;
+        }
         function renderSpecFilters(specBaseRows, rowSpecs) {
           var d = specsCache[detailSlug];
           if (!d) {
             els.detailSpecFilters.hidden = true;
             els.detailSpecFilters.innerHTML = '';
+            els.specFilterToggle.hidden = true;
             return;
           }
           var html = '';
@@ -1780,7 +1818,7 @@
             html += '<div class="spec-facet"><span class="spec-facet-label">高频词</span><div class="spec-facet-pills">' + chips + '</div></div>';
           }
           els.detailSpecFilters.innerHTML = html;
-          els.detailSpecFilters.hidden = false;
+          applySpecFiltersVisibility();
         }
         function specTagsHtml(r) {
           var d = specsCache[detailSlug];
@@ -2042,9 +2080,11 @@
           if (viewMode !== 'detail' && lastSpecSlug !== '') {
             lastSpecSlug = '';
             specSel = {}; specIncludeMulti = false; specIncludeUnknown = false; specHotwords = [];
+            if (!specFiltersUserSet) specFiltersExpanded = defaultSpecExpanded();
           } else if (viewMode === 'detail' && lastSpecSlug !== detailSlug) {
             lastSpecSlug = detailSlug;
             specSel = {}; specIncludeMulti = false; specIncludeUnknown = false; specHotwords = [];
+            if (!specFiltersUserSet) specFiltersExpanded = defaultSpecExpanded();
           }
           renderPrimaryTabs();
           renderSubPills();
@@ -2379,6 +2419,11 @@
         }
         els.allPlatformPills.addEventListener('click', handlePlatformPillClick);
         els.detailPlatformPills.addEventListener('click', handlePlatformPillClick);
+        els.specFilterToggle.addEventListener('click', function () {
+          specFiltersExpanded = !specFiltersExpanded;
+          specFiltersUserSet = true;
+          applySpecFiltersVisibility();
+        });
         els.detailSpecFilters.addEventListener('click', function (e) {
           var btn = e.target && e.target.closest ? e.target.closest('button') : null;
           if (!btn) return;
@@ -2492,7 +2537,7 @@
           var key = btn.getAttribute('data-clear');
           if (key === 'all') {
             els.q.value = ''; els.qClear.hidden = true;
-            els.inStock.checked = false; els.inStock.setAttribute('aria-checked', 'false');
+            els.inStock.checked = true; els.inStock.setAttribute('aria-checked', 'true');
             activePlatform = ''; activeSource = '';
             els.drawerShop.value = ''; els.drawerPMin.value = ''; els.drawerPMax.value = '';
             onlyWarranty = false; excludeRisky = false;
@@ -2501,7 +2546,7 @@
           } else if (key === 'q') { els.q.value = ''; els.qClear.hidden = true; }
           else if (key === 'tab') { activeTab = ''; activeSub = ''; }
           else if (key === 'sub') { activeSub = ''; }
-          else if (key === 'stock') { els.inStock.checked = false; els.inStock.setAttribute('aria-checked', 'false'); }
+          else if (key === 'stock') { els.inStock.checked = true; els.inStock.setAttribute('aria-checked', 'true'); }
           else if (key === 'platform') { activePlatform = ''; }
           else if (key === 'source') { activeSource = ''; }
           else if (key === 'shop') { els.drawerShop.value = ''; }
