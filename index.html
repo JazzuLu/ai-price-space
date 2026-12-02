@@ -197,7 +197,7 @@
       .prod-card:hover .prod-enter { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 
       /* 已激活筛选标签条 */
-      .active-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .active-chips { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; margin-top: 10px; }
       .active-chip {
         display: inline-flex; align-items: center; gap: 5px; min-height: 26px; max-width: 260px;
         padding: 2px 5px 2px 9px; border-radius: 9999px;
@@ -211,7 +211,7 @@
         color: hsl(var(--muted-foreground)); font-size: 15px; line-height: 1;
       }
       .active-chip button:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
-      .clear-all-btn { font-size: 12px; color: hsl(var(--muted-foreground)); text-decoration: underline; text-underline-offset: 2px; padding: 2px 6px; }
+      .clear-all-btn { font-size: 12px; color: hsl(var(--muted-foreground)); text-decoration: underline; text-underline-offset: 2px; padding: 2px 6px; flex-shrink: 0; white-space: nowrap; }
 
       /* 三级详情页（按店铺聚合 + 全部报价行） */
       .detail-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -313,11 +313,13 @@
 
       /* 官方定价参考锚点条 & 异常低价提示徽章 */
       .official-ref {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
-        margin-top: 10px; padding: 8px 12px;
+        display: flex; flex-wrap: nowrap; align-items: center; gap: 6px 12px;
+        margin-top: 10px; padding: 8px 12px; overflow-x: auto; white-space: nowrap;
+        scrollbar-width: none; -ms-overflow-style: none;
         border: 1px solid hsl(var(--border)); border-radius: var(--radius);
         background: hsl(var(--secondary) / .55); font-size: 12.5px; color: hsl(var(--muted-foreground));
       }
+      .official-ref::-webkit-scrollbar { display: none; }
       .official-ref strong { color: hsl(var(--foreground)); font-weight: 600; }
       .median-pill {
         display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px;
@@ -333,17 +335,10 @@
         .risk-tag { background: rgb(69 26 3); color: rgb(252 211 77); }
       }
       /* 规格旁路 JSON（assets/spec-<slug>.json）筛选区与行标签（步骤 4） */
-      .spec-filters { margin-top: 10px; }
-      /* 规格筛选折叠开关（灰测反馈：手机上规格区太长，默认收起；桌面默认展开） */
-      .spec-toggle { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 10px; padding: 8px 10px; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); font-size: 13px; font-weight: 600; color: hsl(var(--foreground)); text-align: left; }
-      .spec-toggle:hover { background: hsl(var(--accent)); }
-      .spec-toggle .spec-toggle-chev { margin-left: auto; display: inline-block; transition: transform .15s ease; color: hsl(var(--muted-foreground)); }
-      .spec-toggle[aria-expanded="true"] .spec-toggle-chev { transform: rotate(180deg); }
       .spec-facet { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
       .spec-facet:first-child { margin-top: 2px; }
       .spec-facet-label { flex-shrink: 0; padding-top: 7px; font-size: 12.5px; font-weight: 600; color: hsl(var(--foreground)); white-space: nowrap; }
       .spec-facet-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-      .spec-notice { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
       .spec-tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
       .shop-group.is-demoted { opacity: .72; background: hsl(var(--secondary) / .28); }
 
@@ -383,6 +378,166 @@
         .sm\:text-\[15px\] { font-size: 15px; }
         .sm\:text-\[28px\] { font-size: 28px; }
       }
+
+      /* ===== 2026-12-02 filter redesign（任务 1–13，AAA）===== */
+      /* 任务 1：详情页隐藏站点头部与一级 Tab，顶栏压缩到 44px */
+      body.in-detail header.site-header { display: none; }
+      body.in-detail #primary-tabs { display: none; }
+      body.in-detail .top-nav { padding: 3px 1rem; }
+      @media (min-width: 640px) { body.in-detail .top-nav { padding: 3px 1.25rem; } }
+      body.in-detail .search-input { height: 38px; }
+      body.in-detail .stock-pill { height: 38px; }
+      .top-back-btn {
+        flex-shrink: 0; height: 38px; min-width: 34px; padding: 0 10px;
+        display: none; align-items: center; justify-content: center;
+        border: 1px solid hsl(var(--border)); border-radius: 9999px;
+        background: hsl(var(--card)); color: hsl(var(--foreground));
+        font-size: 18px; line-height: 1; cursor: pointer; user-select: none;
+      }
+      body.in-detail .top-back-btn { display: inline-flex; }
+      .top-back-btn:hover { background: hsl(var(--accent)); }
+      /* 任务 2：手机端隐藏 head-row / badges / sub；视图切换小图标只在手机详情页出现 */
+      @media (max-width: 1023.98px) {
+        body.in-detail .detail-head-row { display: none; }
+        body.in-detail #detail-badges { display: none; }
+        body.in-detail #detail-sub { display: none; }
+        body.in-detail .detail-mode-icons { display: inline-flex; }
+        /* 收紧堆叠间距，使 42px 工具条底边 ≤170px（§5.1） */
+        body.in-detail main { margin-top: 4px; }
+        body.in-detail .detail-info { margin-top: 4px; }
+        body.in-detail .official-ref { margin-top: 4px; padding-top: 6px; padding-bottom: 6px; }
+        body.in-detail #detail-view .detail-toolbar { margin-top: 4px; }
+      }
+      .detail-mode-icons { display: none; }
+      .mode-icon-btn {
+        width: 30px; height: 30px; border-radius: 6px;
+        display: inline-flex; align-items: center; justify-content: center;
+        color: hsl(var(--muted-foreground)); font-size: 14px; line-height: 1;
+      }
+      .mode-icon-btn:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
+      .mode-icon-btn.is-active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+      /* 任务 3：42px 单行吸顶筛选条（排序胶囊 + 维度胶囊 + 筛选按钮） */
+      #detail-view .detail-toolbar {
+        position: sticky; top: 45px; z-index: 25;
+        display: flex; flex-direction: row; align-items: center; gap: 8px;
+        height: 42px; margin-top: 10px; padding: 0 4px 0 8px;
+        flex-wrap: nowrap;
+      }
+      #detail-dim-capsules {
+        display: flex; align-items: center; gap: 6px;
+        flex: 1 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap;
+        scrollbar-width: none; padding: 2px 0;
+      }
+      #detail-dim-capsules::-webkit-scrollbar { display: none; }
+      .dim-capsule.is-active { border-color: hsl(var(--primary)); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+      .dim-capsule .dim-clear {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 16px; height: 16px; margin-right: -4px; border-radius: 9999px;
+        font-size: 14px; line-height: 1;
+      }
+      .dim-capsule .dim-clear:hover { background: rgba(0,0,0,.14); }
+      .sort-drop { position: relative; flex-shrink: 0; }
+      .sort-menu {
+        position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
+        min-width: 128px; padding: 4px;
+        border: 1px solid hsl(var(--border)); border-radius: var(--radius);
+        background: hsl(var(--card)); box-shadow: 0 8px 24px rgba(0,0,0,.14);
+      }
+      .sort-menu .sort-item {
+        display: flex; width: 100%; align-items: center; height: 34px; padding: 0 10px;
+        border-radius: 6px; font-size: 13px; text-align: left; color: hsl(var(--foreground));
+      }
+      .sort-menu .sort-item:hover { background: hsl(var(--accent)); }
+      .sort-menu .sort-item.is-active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+      #detail-view #detail-sort-group { display: none; }
+      #detail-view #detail-filter-btn { flex-shrink: 0; box-shadow: -8px 0 10px -4px hsl(var(--card)); }
+      @media (min-width: 1024px) {
+        #detail-view #detail-sort-group { display: inline-flex; }
+        #detail-view .sort-drop { display: none; }
+        #detail-view #detail-dim-capsules { display: none; }
+        #detail-view #detail-filter-btn { display: none; }
+        #detail-view #detail-mode-group { display: inline-flex; margin-left: auto; }
+        /* §5.3 终审裁定：桌面藏 head-row 与 sub，视图切换并入工具条右侧，间距收至 6px，首店 y ≤230px */
+        body.in-detail .detail-head-row { display: none; }
+        body.in-detail #detail-sub { display: none; }
+        body.in-detail main { margin-top: 0; }
+        body.in-detail .detail-info { margin-top: 4px; }
+        body.in-detail #detail-badges { margin-bottom: 4px; }
+        body.in-detail .official-ref { margin-top: 4px; padding-top: 2px; padding-bottom: 2px; }
+        body.in-detail #detail-view .detail-toolbar { margin-top: 4px; }
+        body.in-detail #detail-active-chips { margin-top: 6px; }
+        body.in-detail .boundary-bar { margin-top: 6px; padding-top: 2px; padding-bottom: 2px; }
+        body.in-detail #detail-body { margin-top: 6px; }
+      }
+      #detail-mode-group { display: none; }
+      /* 任务 11：详情 chip 行——单行横向滚动，右侧固定「清空」 */
+      #detail-active-chips { margin-top: 8px; flex-wrap: nowrap; }
+      .chips-scroll { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+      .chips-scroll::-webkit-scrollbar { display: none; }
+      .active-chips.nowrap { flex-wrap: nowrap; }
+      /* 任务 12：结果边界条（clean / 未注明 / 多档三段拼在同一条） */
+      .boundary-bar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+        margin-top: 10px; padding: 8px 12px;
+        border: 1px solid hsl(var(--border)); border-radius: var(--radius);
+        background: hsl(var(--secondary) / .55); font-size: 12.5px; color: hsl(var(--muted-foreground));
+      }
+      .boundary-bar:empty { display: none; }
+      .boundary-seg { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .boundary-btn {
+        display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+        border-radius: 9999px; border: 1px solid hsl(var(--border));
+        background: hsl(var(--card)); color: hsl(var(--foreground));
+        font-size: 12px; font-weight: 500; white-space: nowrap;
+      }
+      .boundary-btn:hover { background: hsl(var(--accent)); }
+      .boundary-btn.is-active { border-color: hsl(var(--primary)); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+      /* 任务 4：单维快选半屏（≤45vh 底部 sheet） */
+      .dim-sheet-root { position: fixed; inset: 0; z-index: 60; }
+      .dim-sheet-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .48); backdrop-filter: blur(1px); }
+      .dim-sheet-panel {
+        position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+        width: min(520px, 100%); max-height: 45vh;
+        display: flex; flex-direction: column; overflow: hidden;
+        border: 1px solid hsl(var(--border)); border-bottom: 0;
+        border-radius: 16px 16px 0 0;
+        background: hsl(var(--card)); color: hsl(var(--card-foreground));
+        box-shadow: 0 -10px 30px rgba(0,0,0,.18);
+      }
+      /* 任务 5：抽屉分区与手风琴 */
+      .drawer-zone { display: flex; flex-direction: column; gap: 6px; }
+      .drawer-zone-switches { display: flex; flex-wrap: wrap; gap: 6px; }
+      .drawer-acc-head {
+        display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 0;
+        font-size: 12.5px; font-weight: 600; color: hsl(var(--foreground)); text-align: left;
+      }
+      .drawer-acc-head .acc-chev { margin-left: auto; display: inline-block; transition: transform .15s ease; color: hsl(var(--muted-foreground)); }
+      .drawer-acc.open .acc-chev { transform: rotate(180deg); }
+      .drawer-acc-body { display: none; }
+      .drawer-acc.open .drawer-acc-body { display: block; }
+      .drawer-acc.has-sel .drawer-acc-head { color: hsl(var(--primary)); }
+      .drawer-acc-body .drawer-label { margin-top: 10px; }
+      .drawer-acc-body .drawer-label:first-child { margin-top: 0; }
+      .drawer-acc-body .spec-facet-pills { margin-top: 2px; }
+      .pill-btn:disabled { opacity: .42; cursor: not-allowed; }
+      .pill-btn.is-zero { opacity: .42; }
+      /* 任务 6：桌面左栏（≥1024px 详情页复用同一 #filter-drawer 节点） */
+      @media (min-width: 1024px) {
+        body.in-detail #filter-drawer {
+          position: fixed; inset: 45px auto 0 0; width: 260px; z-index: 40;
+          display: block !important;
+        }
+        body.in-detail #filter-drawer .drawer-backdrop { display: none; }
+        body.in-detail #filter-drawer .drawer-close { display: none; }
+        body.in-detail #filter-drawer #drawer-done { display: none; }
+        body.in-detail #filter-drawer .drawer-handle { display: none; }
+        body.in-detail #filter-drawer .drawer-panel {
+          position: fixed; left: 0; top: 45px; bottom: 0; width: 260px;
+          max-height: none; transform: none; border-radius: 0;
+          border: 0; border-right: 1px solid hsl(var(--border)); box-shadow: none;
+        }
+        body.in-detail .mx-auto.max-w-\[1240px\] { padding-left: 276px; }
+      }
     </style>
   </head>
   <body class="font-sans antialiased text-[15px] leading-relaxed">
@@ -419,6 +574,7 @@
       <!-- 吸顶精简导航：搜索框 + 只看有货 + 8个一级大类 Tab -->
       <div id="top-nav" class="top-nav" role="search">
         <div class="search-row">
+          <button id="detail-back" type="button" class="top-back-btn" aria-label="返回全部">‹</button>
           <div class="search-box">
             <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
             <input id="q" type="search" class="search-input" placeholder="搜商品、别名（白号 / 日抛 / Pro / 反重力）或店铺…" autocomplete="off" />
@@ -484,6 +640,7 @@
             <p class="text-[13px] text-muted-foreground" id="result-line"></p>
             <p class="text-xs text-muted-foreground">最低价已过滤拼车、镜像、网页号、咨询占位及疑似定金异常低价</p>
           </div>
+          <div id="all-boundary" hidden></div>
 
           <div id="product-sections"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3" id="grid" hidden></div>
@@ -500,52 +657,61 @@
         <!-- 三级视图：商品详情 → 店铺聚合比价页 -->
         <section id="detail-view" hidden>
           <div class="detail-head-row">
-            <button id="detail-back" type="button" class="inline-flex items-center gap-1 h-9 px-3.5 rounded-lg border bg-card text-sm font-medium shadow-sm hover:bg-accent active:translate-y-px transition">‹ 返回全部</button>
             <div class="seg-group" role="group" aria-label="详情展示方式">
-              <button id="detail-mode-shop" type="button" class="seg-btn is-active">按店铺聚合</button>
-              <button id="detail-mode-flat" type="button" class="seg-btn">全部报价行</button>
+              <button id="detail-mode-shop" type="button" class="seg-btn is-active" data-detail-mode="shop">按店铺聚合</button>
+              <button id="detail-mode-flat" type="button" class="seg-btn" data-detail-mode="flat">全部报价行</button>
             </div>
           </div>
 
-          <div class="mt-3.5">
+          <div class="mt-3.5 detail-info">
             <div class="flex flex-wrap items-center gap-1.5 mb-1.5" id="detail-badges"></div>
             <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
               <div class="min-w-0">
                 <h2 id="detail-title" class="text-[22px] font-semibold tracking-tight leading-snug break-words"></h2>
                 <p id="detail-sub" class="text-xs text-muted-foreground mt-0.5"></p>
               </div>
-              <p id="detail-meta" class="text-xs sm:text-sm text-muted-foreground"></p>
+              <div class="flex items-center gap-2 min-w-0 flex-1 justify-end">
+                <p id="detail-meta" class="text-xs sm:text-sm text-muted-foreground truncate"></p>
+                <div class="seg-group detail-mode-icons shrink-0" role="group" aria-label="详情展示方式">
+                  <button id="detail-mode-shop-icon" type="button" class="mode-icon-btn is-active" data-detail-mode="shop" aria-pressed="true" title="按店铺聚合">▦</button>
+                  <button id="detail-mode-flat-icon" type="button" class="mode-icon-btn" data-detail-mode="flat" aria-pressed="false" title="全部报价行">☰</button>
+                </div>
+              </div>
             </div>
             <div id="detail-official-ref" class="official-ref" hidden></div>
           </div>
 
-          <!-- 详情页轻量筛选条：平台胶囊 + 快捷开关 + 排序 + 单层更多筛选（零下拉框） -->
+          <!-- 详情页 42px 单行吸顶筛选条：排序胶囊 + 维度胶囊 + 筛选按钮（任务 3） -->
           <div class="detail-toolbar">
-            <div class="pill-strip no-scrollbar wrap-md" id="detail-platform-pills" aria-label="按平台筛选"></div>
-            <div class="detail-toolbar-row">
-              <div class="pill-strip no-scrollbar">
-                <button id="toggle-warranty" type="button" class="pill-btn" aria-pressed="false">只看质保</button>
-                <button id="toggle-clean" type="button" class="pill-btn" aria-pressed="false">仅看正常主价</button>
-                <button id="detail-filter-btn" type="button" class="filter-trigger-btn">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
-                  <span>价格 / 店铺</span>
-                  <span id="detail-filter-badge" class="font-mono tabular text-[11px]" hidden></span>
-                </button>
+            <div class="sort-drop">
+              <button id="sort-dropdown-btn" type="button" class="pill-btn" aria-haspopup="menu" aria-expanded="false">
+                <span id="sort-dropdown-label">推荐</span><span aria-hidden="true"> ▾</span>
+              </button>
+              <div id="sort-menu" class="sort-menu" role="menu" hidden>
+                <button type="button" class="sort-item" role="menuitem" data-offer-sort="">推荐</button>
+                <button type="button" class="sort-item" role="menuitem" data-offer-sort="asc">价格 ↑</button>
+                <button type="button" class="sort-item" role="menuitem" data-offer-sort="desc">价格 ↓</button>
               </div>
-              <div class="seg-group" id="detail-sort-group" role="group" aria-label="详情排序">
-                <button type="button" class="seg-btn is-active" data-offer-sort="">推荐</button>
-                <button type="button" class="seg-btn" data-offer-sort="asc">价格 ↑</button>
-                <button type="button" class="seg-btn" data-offer-sort="desc">价格 ↓</button>
-              </div>
+            </div>
+            <div id="detail-dim-capsules" role="group" aria-label="规格筛选"></div>
+            <button id="detail-filter-btn" type="button" class="filter-trigger-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+              <span>筛选</span>
+              <span id="detail-filter-badge" class="font-mono tabular text-[11px]" hidden></span>
+            </button>
+            <div class="seg-group" id="detail-sort-group" role="group" aria-label="详情排序">
+              <button type="button" class="seg-btn is-active" data-offer-sort="">推荐</button>
+              <button type="button" class="seg-btn" data-offer-sort="asc">价格 ↑</button>
+              <button type="button" class="seg-btn" data-offer-sort="desc">价格 ↓</button>
+            </div>
+            <div class="seg-group" id="detail-mode-group" role="group" aria-label="详情展示方式">
+              <button id="detail-mode-shop-tb" type="button" class="seg-btn is-active" data-detail-mode="shop">按店铺聚合</button>
+              <button id="detail-mode-flat-tb" type="button" class="seg-btn" data-detail-mode="flat">全部报价行</button>
             </div>
           </div>
 
-          <button id="spec-filter-toggle" type="button" class="spec-toggle" hidden aria-expanded="false" aria-controls="detail-spec-filters">
-            <span>规格筛选</span>
-            <span id="spec-filter-count" class="tab-count" hidden></span>
-            <span class="spec-toggle-chev" aria-hidden="true">▾</span>
-          </button>
-          <div id="detail-spec-filters" class="spec-filters" hidden></div>
+          <div id="detail-active-chips" class="active-chips nowrap" hidden aria-label="当前筛选"></div>
+          <div id="detail-boundary" hidden></div>
           <div id="detail-body" class="mt-3 rounded-lg border bg-card shadow-sm overflow-hidden"></div>
           <div class="text-center mt-4">
             <button id="detail-more" type="button" class="h-9 px-4 rounded-lg border bg-card text-sm font-medium shadow-sm hover:bg-accent transition" hidden>显示更多店铺</button>
@@ -577,26 +743,65 @@
           <button id="drawer-close" type="button" class="drawer-close" aria-label="关闭筛选">×</button>
         </div>
         <div class="drawer-body">
-          <div>
-            <label class="drawer-label" for="f-shop">按店铺名筛选</label>
-            <input id="f-shop" type="search" class="drawer-input" placeholder="输入店铺关键词，如：AI猪、年华…" autocomplete="off" />
-          </div>
-          <div>
-            <span class="drawer-label">价格区间（元）</span>
-            <div class="drawer-price-row">
-              <input id="p-min" type="number" min="0" step="0.01" class="drawer-input font-mono tabular" placeholder="最低 ¥" />
-              <span class="text-muted-foreground text-sm">—</span>
-              <input id="p-max" type="number" min="0" step="0.01" class="drawer-input font-mono tabular" placeholder="最高 ¥" />
+          <div class="drawer-zone" id="drawer-zone1">
+            <span class="drawer-label">快捷筛选</span>
+            <div class="drawer-zone-switches">
+              <button id="toggle-clean" type="button" class="pill-btn" aria-pressed="true">仅看正常主价</button>
+              <button id="drawer-in-stock" type="button" class="pill-btn" aria-pressed="true">只看有货</button>
+              <button id="toggle-warranty" type="button" class="pill-btn" aria-pressed="false">只看质保</button>
             </div>
           </div>
-          <div>
-            <span class="drawer-label">数据来源</span>
-            <div id="drawer-source-pills" class="drawer-pills"></div>
+          <div class="drawer-zone" id="drawer-zone2" hidden>
+            <span class="drawer-label">规格筛选</span>
+            <div id="drawer-spec-filters"></div>
+          </div>
+          <div class="drawer-zone" id="drawer-zone3">
+            <div>
+              <label class="drawer-label" for="f-shop">按店铺名筛选</label>
+              <input id="f-shop" type="search" class="drawer-input" placeholder="输入店铺关键词，如：AI猪、年华…" autocomplete="off" />
+            </div>
+            <div>
+              <span class="drawer-label">价格区间（元）</span>
+              <div class="drawer-price-row">
+                <input id="p-min" type="number" min="0" step="0.01" class="drawer-input font-mono tabular" placeholder="最低 ¥" />
+                <span class="text-muted-foreground text-sm">—</span>
+                <input id="p-max" type="number" min="0" step="0.01" class="drawer-input font-mono tabular" placeholder="最高 ¥" />
+              </div>
+            </div>
+          </div>
+          <div class="drawer-zone" id="drawer-zone4">
+            <div class="drawer-acc" id="drawer-zone4-acc">
+              <button type="button" class="drawer-acc-head" data-acc-toggle="more">更多 · 发卡平台 / 数据来源 <span class="acc-chev" aria-hidden="true">▾</span></button>
+              <div class="drawer-acc-body">
+                <div id="drawer-platform-block">
+                <span class="drawer-label">发卡平台</span>
+                <div id="detail-platform-pills" class="drawer-pills" aria-label="按平台筛选"></div>
+              </div>
+                <span class="drawer-label">数据来源</span>
+                <div id="drawer-source-pills" class="drawer-pills"></div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="drawer-foot">
-          <button id="drawer-reset" type="button" class="drawer-btn-sec">清空筛选</button>
+          <button id="drawer-reset" type="button" class="drawer-btn-sec">清空全部</button>
           <button id="drawer-done" type="button" class="drawer-btn-pri">查看结果</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 单维快选半屏（任务 4，≤45vh） -->
+    <div id="dim-sheet" class="dim-sheet-root" hidden role="dialog" aria-modal="true" aria-labelledby="dim-sheet-title">
+      <div id="dim-sheet-backdrop" class="dim-sheet-backdrop"></div>
+      <div class="dim-sheet-panel">
+        <div class="drawer-head">
+          <h2 id="dim-sheet-title">筛选</h2>
+          <button id="dim-sheet-close" type="button" class="drawer-close" aria-label="关闭">×</button>
+        </div>
+        <div class="drawer-body" id="dim-sheet-body"></div>
+        <div class="drawer-foot">
+          <button id="dim-sheet-reset" type="button" class="drawer-btn-sec">不限</button>
+          <button id="dim-sheet-done" type="button" class="drawer-btn-pri">查看结果</button>
         </div>
       </div>
     </div>
@@ -769,17 +974,22 @@
         var detailShopGroupMap = {};
 
         // 规格旁路 JSON（assets/spec-<slug>.json）状态（步骤 4，见 §5.2）
-        var specsCache = {};        // slug -> { facets, facetsById, titles: Map, hotwords } | null（null = 404/损坏负缓存）
+        var specsCache = {};        // slug -> { facets, facetsById, titles: Map } | null（null = 404/损坏负缓存）
         var specsLoading = {};      // slug -> true（请求中）
         var lastSpecSlug = '';
         var specSel = {};           // dimId -> valueId（single）或 [valueId]（multi_and）
         var specIncludeMulti = false; // 含多档起价
         var specIncludeUnknown = false; // 包含未注明
-        var specHotwords = [];      // 已选高频词（原词大小写）
-        // 规格筛选折叠状态（灰测反馈）：默认按屏幕宽度——手机（<640px）收起、桌面展开；用户手动点过开关后不再按宽度重置
-        var specFiltersUserSet = false;
-        function defaultSpecExpanded() { return window.matchMedia ? window.matchMedia('(min-width: 640px)').matches : true; }
-        var specFiltersExpanded = defaultSpecExpanded();
+        // 2026-12-02 filter redesign：高频词已按 Jazzu AAA 删除，搜索框代替
+        // 维度胶囊顺序缓存（任务 3）：按默认干净有货全集算一次，按 detailSlug 缓存
+        var dimOrderCache = {};     // slug -> [facet]（覆盖率降序，facets[0]>=50% 时锁首位）
+        var drawerExpandedDims = {}; // 抽屉区 2：已手动展开的折叠维度 id -> true
+        var drawerOpen = false; // 抽屉在非桌面详情页下的打开态（桌面详情页常驻，hidden 由 syncDrawerMode 接管）
+        var drawerCollapsedDims = {}; // 抽屉区 2：已手动折叠的维度 id -> true（重绘后保持）
+        var drawerPillsExpanded = {}; // 抽屉区 2：已展开全部 pill 的维度 id -> true
+        var dimSheetDim = null;     // 单维快选当前打开的维度 id（null = 未打开）
+        var lastSpecBase = null;    // 最近一轮 renderDetailView 的 { rows: specBaseRows, specs: rowSpecs, toggleFacet }
+        var lastDrawerTrigger = null; // 抽屉关闭后焦点回到触发它的按钮
 
         // 筛选与排序状态
         var prodSort = 'default';   // 'default' | 'price' | 'count'
@@ -787,7 +997,7 @@
         var activePlatform = '';
         var activeSource = '';
         var onlyWarranty = false;
-        var excludeRisky = false;
+        var excludeRisky = true;
         var allSources = [];
         var productPriceStats = {}; // slug -> { median, floor, count }
 
@@ -856,12 +1066,19 @@
           catalogFilterBtn: $('catalog-filter-btn'), catalogFilterBadge: $('catalog-filter-badge'),
           allToolbar: $('all-toolbar'), allPlatformPills: $('all-platform-pills'), allSortGroup: $('all-sort-group'),
           detailBack: $('detail-back'), detailModeShop: $('detail-mode-shop'), detailModeFlat: $('detail-mode-flat'),
+          detailModeShopTb: $('detail-mode-shop-tb'), detailModeFlatTb: $('detail-mode-flat-tb'),
           detailBadges: $('detail-badges'), detailTitle: $('detail-title'), detailSub: $('detail-sub'), detailMeta: $('detail-meta'),
           detailOfficialRef: $('detail-official-ref'),
           detailPlatformPills: $('detail-platform-pills'), detailSortGroup: $('detail-sort-group'),
-          detailSpecFilters: $('detail-spec-filters'),
-          specFilterToggle: $('spec-filter-toggle'), specFilterCount: $('spec-filter-count'),
-          toggleWarranty: $('toggle-warranty'), toggleClean: $('toggle-clean'),
+          sortDropdownBtn: $('sort-dropdown-btn'), sortDropdownLabel: $('sort-dropdown-label'), sortMenu: $('sort-menu'),
+          detailDimCapsules: $('detail-dim-capsules'),
+          detailActiveChips: $('detail-active-chips'), detailBoundary: $('detail-boundary'), allBoundary: $('all-boundary'),
+          toggleWarranty: $('toggle-warranty'), toggleClean: $('toggle-clean'), drawerInStock: $('drawer-in-stock'),
+          drawerZone2: $('drawer-zone2'), drawerSpecFilters: $('drawer-spec-filters'), drawerZone4Acc: $('drawer-zone4-acc'),
+          drawerPlatformBlock: $('drawer-platform-block'),
+          detailModeShopIcon: $('detail-mode-shop-icon'), detailModeFlatIcon: $('detail-mode-flat-icon'),
+          dimSheet: $('dim-sheet'), dimSheetBackdrop: $('dim-sheet-backdrop'), dimSheetClose: $('dim-sheet-close'),
+          dimSheetBody: $('dim-sheet-body'), dimSheetReset: $('dim-sheet-reset'), dimSheetDone: $('dim-sheet-done'), dimSheetTitle: $('dim-sheet-title'),
           detailFilterBtn: $('detail-filter-btn'), detailFilterBadge: $('detail-filter-badge'),
           detailBody: $('detail-body'), detailMore: $('detail-more'), detailCount: $('detail-count'),
           loadProgress: $('load-progress'), loadProgressFill: $('load-progress-fill'), loadProgressText: $('load-progress-text'),
@@ -965,6 +1182,8 @@
           if (!r) return false;
           if (isJunkTitle(r.title) || isFreeAccountBait(r.product, r.title) || isOutlierOffer(r)) return false;
           var fl = titleFlags(r.title);
+          // Team 品类豁免 fl.shared：共享是其商品本身的售卖形态（10x 70.6%、5x 33.9%），不是风险信号
+          if (String(r.product || '').indexOf('chatgpt-team') === 0) return !fl.mirror && !fl.web;
           return !fl.shared && !fl.mirror && !fl.web;
         }
         function offerRiskTagsHtml(r) {
@@ -1069,6 +1288,7 @@
             els.qClear.hidden = !els.q.value;
             els.inStock.checked = sp.get('stock') !== '0';
             els.inStock.setAttribute('aria-checked', els.inStock.checked ? 'true' : 'false');
+            excludeRisky = sp.get('clean') !== '0';
             if (prod) {
               detailSlug = prod;
               viewMode = 'detail';
@@ -1089,6 +1309,7 @@
             var kw = els.q.value.trim();
             if (kw) sp.set('q', kw);
             if (!els.inStock.checked) sp.set('stock', '0');
+            if (!excludeRisky) sp.set('clean', '0');
             var qs = sp.toString();
             var nextUrl = window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '');
             var curUrl = window.location.pathname + window.location.search + (window.location.hash || '');
@@ -1123,21 +1344,6 @@
           var kw = els.q.value.trim().toLowerCase();
           if (kw && !matchesKeyword(r, kw)) return false;
           if (els.inStock.checked && !(r.stock > 0)) return false;
-          if (!opts.ignoreOfferFilters) {
-            if (activePlatform && r.platform !== activePlatform) return false;
-            if (activeSource && r.source !== activeSource) return false;
-            var shopKw = els.drawerShop.value.trim().toLowerCase();
-            if (shopKw && String(r.shop_name || '').toLowerCase().indexOf(shopKw) === -1) return false;
-            var min = parseFloat(els.drawerPMin.value), max = parseFloat(els.drawerPMax.value);
-            if (!isNaN(min) && r.price < min) return false;
-            if (!isNaN(max) && r.price > max) return false;
-            if (onlyWarranty && !hasWarranty(r.title)) return false;
-            if (excludeRisky) {
-              if (isJunkTitle(r.title)) return false;
-              var fl = titleFlags(r.title);
-              if (fl.shared || fl.mirror || fl.web) return false;
-            }
-          }
           return true;
         }
 
@@ -1203,15 +1409,19 @@
           els.subPills.hidden = false;
         }
 
-        function countDrawerFilters() {
-          var n = 0;
+        function countActiveFilters() {
+          var n = specActiveCount();
+          if (activePlatform) n++;
+          if (activeSource) n++;
           if (els.drawerShop.value.trim()) n++;
           if (els.drawerPMin.value !== '' || els.drawerPMax.value !== '') n++;
-          if (activeSource) n++;
+          if (onlyWarranty) n++;
+          if (!els.inStock.checked) n++;
+          if (!excludeRisky) n++;
           return n;
         }
         function updateFilterBadges() {
-          var n = countDrawerFilters();
+          var n = countActiveFilters();
           [
             [els.detailFilterBtn, els.detailFilterBadge],
             [els.catalogFilterBtn, els.catalogFilterBadge]
@@ -1244,11 +1454,17 @@
               (els.drawerPMax.value !== '' ? '¥' + els.drawerPMax.value : '');
             add('price', '价格', pStr);
             if (onlyWarranty) add('warranty', '质保', '只看质保');
-            if (excludeRisky) add('clean', '过滤', '仅看正常主价');
+            if (!excludeRisky) add('clean', '过滤', '含拼车/异常低价');
           }
           if (viewMode === 'detail' && specsCache[detailSlug]) {
             var sd = specsCache[detailSlug];
+            var isMobile = window.matchMedia && window.matchMedia('(max-width: 1023.98px)').matches;
+            var topIds = {};
+            if (isMobile) {
+              getDimOrder().slice(0, 4).forEach(function (f) { topIds[f.id] = true; });
+            }
             sd.facets.forEach(function (f) {
+              if (topIds[f.id]) return;
               var sel = specSel[f.id];
               if (sel === undefined) return;
               var lab = Array.isArray(sel)
@@ -1258,10 +1474,18 @@
             });
             if (specIncludeMulti) add('spec-multi', '多档', '含多档起价');
             if (specIncludeUnknown) add('spec-unknown', '未注明', '包含未注明');
-            specHotwords.forEach(function (w) { add('hotword:' + w, '高频词', w); });
           }
-          els.activeChips.innerHTML = chips.join('') + (chips.length ? '<button type="button" class="clear-all-btn" data-clear="all">全部清除</button>' : '');
-          els.activeChips.hidden = !chips.length;
+          var target = (viewMode === 'detail') ? els.detailActiveChips : els.activeChips;
+          var other = (viewMode === 'detail') ? els.activeChips : els.detailActiveChips;
+          other.innerHTML = '';
+          other.hidden = true;
+          if (!chips.length) {
+            target.innerHTML = '';
+            target.hidden = true;
+          } else {
+            target.innerHTML = '<div class="chips-scroll">' + chips.join('') + '</div><button type="button" class="clear-all-btn" data-clear="all">全部清除</button>';
+            target.hidden = false;
+          }
         }
 
         function paintModeControls() {
@@ -1280,6 +1504,21 @@
           }
           els.detailModeShop.classList.toggle('is-active', detailGroupMode === 'shop');
           els.detailModeFlat.classList.toggle('is-active', detailGroupMode === 'flat');
+          var mBtns = document.querySelectorAll('[data-detail-mode]');
+          for (var k = 0; k < mBtns.length; k++) {
+            var mOn = mBtns[k].getAttribute('data-detail-mode') === detailGroupMode;
+            mBtns[k].classList.toggle('is-active', mOn);
+            mBtns[k].setAttribute('aria-pressed', mOn ? 'true' : 'false');
+          }
+          els.q.placeholder = viewMode === 'detail' ? '在当前商品中搜关键词或店铺…' : '搜商品、别名（白号 / 日抛 / Pro / 反重力）或店铺…';
+          els.sortDropdownLabel.textContent = offerSort === 'asc' ? '价格 ↑' : (offerSort === 'desc' ? '价格 ↓' : '推荐');
+          els.drawerInStock.classList.toggle('is-active', els.inStock.checked);
+          els.drawerInStock.setAttribute('aria-pressed', els.inStock.checked ? 'true' : 'false');
+          var hasWarrantyDim = false;
+          if (viewMode === 'detail' && specsCache[detailSlug]) {
+            specsCache[detailSlug].facets.forEach(function (f) { if (f.id === 'warranty') hasWarrantyDim = true; });
+          }
+          els.toggleWarranty.hidden = hasWarrantyDim;
           els.toggleWarranty.classList.toggle('is-active', onlyWarranty);
           els.toggleWarranty.setAttribute('aria-pressed', onlyWarranty ? 'true' : 'false');
           els.toggleClean.classList.toggle('is-active', excludeRisky);
@@ -1291,7 +1530,7 @@
           var map = {};
           items.forEach(function (r) {
             if (!r.product) return;
-            if (!matchesBaseFilters(r, { ignoreOfferFilters: true })) return;
+            if (!matchesBaseFilters(r)) return;
             var p = map[r.product];
             if (!p) {
               var meta = getProductMeta(r.product, r.vendor, r.category);
@@ -1413,6 +1652,9 @@
         }
 
         function renderProductsView() {
+          // B2 终审：切回标准商品视图时清掉「全部报价」视图的边界条，不得泄漏到目录上方
+          els.allBoundary.hidden = true;
+          els.allBoundary.innerHTML = '';
           els.detailView.hidden = true;
           els.catalogView.hidden = false;
           els.grid.hidden = true;
@@ -1487,7 +1729,7 @@
           els.catalogView.hidden = false;
           els.productSections.hidden = true;
 
-          var baseRows = items.filter(function (r) {
+          var baseRowsNoClean = items.filter(function (r) {
             if (activeTab && getPrimaryTab(r) !== activeTab) return false;
             if (activeTab && activeSub && getProductMeta(r.product, r.vendor, r.category).sub !== activeSub) return false;
             var kw = els.q.value.trim().toLowerCase();
@@ -1499,8 +1741,11 @@
             var min = parseFloat(els.drawerPMin.value), max = parseFloat(els.drawerPMax.value);
             if (!isNaN(min) && r.price < min) return false;
             if (!isNaN(max) && r.price > max) return false;
+            if (onlyWarranty && !hasWarranty(r.title)) return false;
             return true;
           });
+          var baseRows = excludeRisky ? baseRowsNoClean.filter(function (r) { return isNormalOffer(r); }) : baseRowsNoClean;
+          renderAllBoundary(baseRowsNoClean);
           renderPlatformPills(els.allPlatformPills, baseRows);
           filteredOffers = activePlatform ? baseRows.filter(function (r) { return r.platform === activePlatform; }) : baseRows;
 
@@ -1613,7 +1858,7 @@
               Object.keys(data.titles).forEach(function (k) { titlesMap.set(k, data.titles[k]); });
               var byId = {};
               data.facets.forEach(function (f) { byId[f.id] = f; });
-              specsCache[slug] = { facets: data.facets, facetsById: byId, titles: titlesMap, hotwords: Array.isArray(data.hotwords) ? data.hotwords : [] };
+              specsCache[slug] = { facets: data.facets, facetsById: byId, titles: titlesMap };
             } else {
               specsCache[slug] = null;
             }
@@ -1675,14 +1920,6 @@
           }
           return true;
         }
-        function specHotwordsPass(r) {
-          if (!specHotwords.length) return true;
-          var t = (r.title || '').toLowerCase();
-          for (var i = 0; i < specHotwords.length; i++) {
-            if (t.indexOf(specHotwords[i].toLowerCase()) === -1) return false;
-          }
-          return true;
-        }
         function specRowPass(spec, r) {
           var d = specsCache[detailSlug];
           if (!d) return true;
@@ -1693,13 +1930,11 @@
             if (res === 'no') return false;
             if (res === 'unknown' && !specIncludeUnknown) return false;
           }
-          if (!specHotwordsPass(r)) return false;
           return true;
         }
         function specCountFor(specBaseRows, rowSpecs, facet, valueId) {
           var n = 0;
           for (var i = 0; i < specBaseRows.length; i++) {
-            if (!specHotwordsPass(specBaseRows[i])) continue;
             if (!specDimsPass(rowSpecs[i], facet.id)) continue;
             var spec = rowSpecs[i];
             var val = spec ? spec[facet.id] : undefined;
@@ -1722,7 +1957,6 @@
           if (!hasSpecSelection()) return 0;
           var n = 0;
           for (var i = 0; i < specBaseRows.length; i++) {
-            if (!specHotwordsPass(specBaseRows[i])) continue;
             var spec = rowSpecs[i];
             var unknown = false, ok = true;
             for (var dimId in specSel) {
@@ -1741,7 +1975,6 @@
           if (sel === undefined) return 0;
           var n = 0;
           for (var i = 0; i < specBaseRows.length; i++) {
-            if (!specHotwordsPass(specBaseRows[i])) continue;
             if (!specDimsPass(rowSpecs[i], facet.id)) continue;
             var spec = rowSpecs[i];
             var val = spec ? spec[facet.id] : null;
@@ -1755,70 +1988,241 @@
             var v = specSel[k];
             n += Array.isArray(v) ? v.length : 1;
           }
-          n += specHotwords.length;
           if (specIncludeMulti) n++;
           if (specIncludeUnknown) n++;
           return n;
         }
-        // 规格筛选折叠开关的可见性：无旁路数据时开关与筛选区一起隐藏；有数据时开关常驻，筛选区按 specFiltersExpanded 显隐
-        function applySpecFiltersVisibility() {
-          var d = specsCache[detailSlug];
-          if (!d) { els.specFilterToggle.hidden = true; els.detailSpecFilters.hidden = true; return; }
-          els.specFilterToggle.hidden = false;
-          els.specFilterToggle.setAttribute('aria-expanded', specFiltersExpanded ? 'true' : 'false');
-          var n = specActiveCount();
-          els.specFilterCount.hidden = n === 0;
-          els.specFilterCount.textContent = n > 0 ? '已选 ' + n : '';
-          els.detailSpecFilters.hidden = !specFiltersExpanded;
-        }
-        function renderSpecFilters(specBaseRows, rowSpecs) {
-          var d = specsCache[detailSlug];
-          if (!d) {
-            els.detailSpecFilters.hidden = true;
-            els.detailSpecFilters.innerHTML = '';
-            els.specFilterToggle.hidden = true;
-            return;
+        // 共享 pill 生成（任务 4 快选与任务 5 抽屉区 2 共用；§2：0 值置灰禁用沉底，>6 值折叠）
+        function specFacetPillsHtml(facet, specBaseRows, rowSpecs, opts) {
+          opts = opts || {};
+          var scored = (facet.values || []).map(function (v) {
+            var n = specCountFor(specBaseRows, rowSpecs, facet, v.id);
+            var sel = specSel[facet.id];
+            var active = facet.select === 'multi_and'
+              ? (Array.isArray(sel) && sel.indexOf(v.id) !== -1)
+              : (sel !== undefined && String(sel) === String(v.id));
+            return { v: v, n: n, active: active };
+          });
+          scored.sort(function (a, b) { return (b.active - a.active) || (b.n - a.n) || (String(a.v.id) < String(b.v.id) ? -1 : 1); });
+          var limit = opts.limit || 0;
+          var shown = scored, hiddenCount = 0, hiddenZero = 0;
+          if (limit > 0 && scored.length > limit && !opts.expanded) {
+            shown = scored.slice(0, limit);
+            hiddenCount = scored.length - limit;
+            for (var hi = limit; hi < scored.length; hi++) if (scored[hi].n === 0) hiddenZero++;
           }
           var html = '';
-          d.facets.forEach(function (facet) {
-            var pills = '';
-            facet.values.forEach(function (v) {
-              var n = specCountFor(specBaseRows, rowSpecs, facet, v.id);
-              var sel = specSel[facet.id];
-              var active = facet.select === 'multi_and'
-                ? (Array.isArray(sel) && sel.indexOf(v.id) !== -1)
-                : (sel !== undefined && String(sel) === String(v.id));
-              pills += '<button type="button" class="pill-btn' + (active ? ' is-active' : '') + '" data-spec-dim="' + esc(facet.id) + '" data-spec-val="' + esc(v.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(v.label) + ' <span class="tab-count">' + n.toLocaleString('zh-CN') + '</span></button>';
-            });
-            html += '<div class="spec-facet"><span class="spec-facet-label">' + esc(facet.label) + '</span><div class="spec-facet-pills">' + pills + '</div></div>';
+          shown.forEach(function (s) {
+            var zero = s.n === 0 && !s.active;
+            html += '<button type="button" class="pill-btn' + (s.active ? ' is-active' : '') + (zero ? ' is-zero' : '') + '" data-spec-dim="' + esc(facet.id) + '" data-spec-val="' + esc(s.v.id) + '" aria-pressed="' + (s.active ? 'true' : 'false') + '"' + (zero ? ' disabled' : '') + '>' + esc(s.v.label) + ' <span class="tab-count">' + s.n.toLocaleString('zh-CN') + '</span></button>';
           });
-          var toggleFacet = null;
-          d.facets.forEach(function (f) { if (f.multi_tier_toggle) toggleFacet = f; });
-          if (toggleFacet && specSel[toggleFacet.id] !== undefined) {
-            var m = specMultiCount(specBaseRows, rowSpecs, toggleFacet);
-            if (m > 0 || specIncludeMulti) {
-              html += '<div class="spec-notice"><button type="button" class="pill-btn' + (specIncludeMulti ? ' is-active' : '') + '" data-spec-multi="' + esc(toggleFacet.id) + '" aria-pressed="' + (specIncludeMulti ? 'true' : 'false') + '">含多档起价（+' + m.toLocaleString('zh-CN') + '）</button></div>';
+          if (hiddenCount > 0) {
+            var lab = hiddenZero === hiddenCount ? ('其余 ' + hiddenCount + ' 项暂无报价') : ('+ 展开其余 ' + hiddenCount + ' 项');
+            html += '<button type="button" class="pill-btn" data-spec-expand="' + esc(facet.id) + '">' + lab + '</button>';
+          }
+          return html;
+        }
+        // 维度胶囊顺序（任务 3 / M1）：按默认干净有货全集算一次，按 detailSlug 缓存
+        function getDimOrder() {
+          var d = specsCache[detailSlug];
+          if (!d) return [];
+          // 数据分片渐进加载：items.length 变化时重算（首片到达时算出的顺序是偏的，不得缓存到底）
+          var cacheKey = detailSlug + ':' + items.length;
+          var cached = dimOrderCache[cacheKey];
+          if (cached) return cached;
+          var full = items.filter(function (r) { return r.product === detailSlug && r.stock > 0 && isNormalOffer(r); });
+          var total = full.length || 1;
+          var scored = d.facets.map(function (f) {
+            var n = 0;
+            full.forEach(function (r) {
+              var spec = specFor(r);
+              var val = spec ? spec[f.id] : undefined;
+              if (val === undefined || val === null) return;
+              if (Array.isArray(val) && val.length === 0) return;
+              n++;
+            });
+            return { facet: f, cov: n / total };
+          });
+          var order;
+          if (scored.length && scored[0].cov >= 0.5) {
+            var rest = scored.slice(1).sort(function (a, b) { return b.cov - a.cov; });
+            order = [scored[0].facet].concat(rest.map(function (s) { return s.facet; }));
+          } else {
+            order = scored.sort(function (a, b) { return b.cov - a.cov; }).map(function (s) { return s.facet; });
+          }
+          dimOrderCache[cacheKey] = order;
+          return order;
+        }
+        // 抽屉区 2：全部维度手风琴（前 3 展开，其余折叠；已选自动展开标亮）
+        function renderDrawerSpecFilters(specBaseRows, rowSpecs) {
+          var d = specsCache[detailSlug];
+          if (!d) { els.drawerZone2.hidden = true; els.drawerSpecFilters.innerHTML = ''; return; }
+          var order = getDimOrder();
+          var html = '';
+          order.forEach(function (facet, idx) {
+            var sel = specSel[facet.id];
+            var hasSel = sel !== undefined && (!Array.isArray(sel) || sel.length > 0);
+            var open = hasSel || ((idx < 3 || !!drawerExpandedDims[facet.id]) && !drawerCollapsedDims[facet.id]);
+            html += '<div class="drawer-acc' + (open ? ' open' : '') + (hasSel ? ' has-sel' : '') + '" data-acc-dim="' + esc(facet.id) + '">' +
+              '<button type="button" class="drawer-acc-head" data-acc-toggle="' + esc(facet.id) + '">' + esc(facet.label) + ' · ' + facet.values.length + ' 项 <span class="acc-chev" aria-hidden="true">▾</span></button>' +
+              '<div class="drawer-acc-body"><div class="spec-facet-pills">' + specFacetPillsHtml(facet, specBaseRows, rowSpecs, { limit: 6, expanded: !!drawerPillsExpanded[facet.id] }) + '</div></div></div>';
+          });
+          els.drawerSpecFilters.innerHTML = html;
+          els.drawerZone2.hidden = false;
+        }
+        // 首屏维度胶囊（任务 3：最多 4 个，不显示计数；无 sidecar 时补「平台 ▾」+「只看质保」）
+        function renderDimCapsules() {
+          var d = specsCache[detailSlug];
+          if (!d) {
+            els.detailDimCapsules.innerHTML =
+              '<button type="button" class="pill-btn dim-capsule" data-dim-platform="1">平台 ▾</button>' +
+              '<button type="button" class="pill-btn dim-capsule' + (onlyWarranty ? ' is-active' : '') + '" data-dim-warranty="1" aria-pressed="' + (onlyWarranty ? 'true' : 'false') + '">只看质保</button>';
+            return;
+          }
+          var top = getDimOrder().slice(0, 4);
+          var html = '';
+          top.forEach(function (facet) {
+            var sel = specSel[facet.id];
+            var hasSel = sel !== undefined && (!Array.isArray(sel) || sel.length > 0);
+            var label = facet.label;
+            if (hasSel) {
+              label = Array.isArray(sel)
+                ? sel.map(function (v) { return facetValueLabel(facet, v); }).filter(Boolean).join('、')
+                : facetValueLabel(facet, sel);
+            }
+            html += '<button type="button" class="pill-btn dim-capsule' + (hasSel ? ' is-active' : '') + '" data-dim-capsule="' + esc(facet.id) + '" aria-expanded="' + ((dimSheetDim === facet.id && !els.dimSheet.hidden) ? 'true' : 'false') + '">' + esc(label) + (hasSel ? ' <span class="dim-clear" data-dim-clear="' + esc(facet.id) + '" aria-hidden="true">×</span>' : ' ▾') + '</button>';
+          });
+          els.detailDimCapsules.innerHTML = html;
+        }
+        // 结果边界条（任务 12 / B3）：clean 段 + 未注明段 + 多档段拼在同一条
+        function renderDetailBoundary(baseRowsNoClean, specBaseRows, rowSpecs, toggleFacet) {
+          var segs = [];
+          var nClean = 0;
+          if (excludeRisky) {
+            for (var i = 0; i < baseRowsNoClean.length; i++) if (!isNormalOffer(baseRowsNoClean[i])) nClean++;
+          }
+          if (excludeRisky && nClean > 0) {
+            segs.push('<span class="boundary-seg">已默认过滤 ' + nClean.toLocaleString('zh-CN') + ' 条拼车/镜像/异常低价 <button type="button" class="boundary-btn" data-boundary-clean="1">显示全部</button></span>');
+          }
+          if (hasSpecSelection()) {
+            var nUnknown = specHiddenUnknownCount(specBaseRows, rowSpecs);
+            if (nUnknown > 0) {
+              var ut = specIncludeUnknown
+                ? '已包含 ' + nUnknown.toLocaleString('zh-CN') + ' 条未注明所选规格的报价'
+                : '已隐藏 ' + nUnknown.toLocaleString('zh-CN') + ' 条未注明所选规格的报价';
+              segs.push('<span class="boundary-seg">' + ut + ' <button type="button" class="boundary-btn' + (specIncludeUnknown ? ' is-active' : '') + '" data-spec-unknown="1" aria-pressed="' + (specIncludeUnknown ? 'true' : 'false') + '">包含未注明</button></span>');
+            }
+            if (toggleFacet) {
+              var m = specMultiCount(specBaseRows, rowSpecs, toggleFacet);
+              if (m > 0) {
+                segs.push('<span class="boundary-seg"><button type="button" class="boundary-btn' + (specIncludeMulti ? ' is-active' : '') + '" data-spec-multi="' + esc(toggleFacet.id) + '" aria-pressed="' + (specIncludeMulti ? 'true' : 'false') + '">含多档起价（+' + m.toLocaleString('zh-CN') + '）</button></span>');
+              }
             }
           }
-          var nUnknown = specHiddenUnknownCount(specBaseRows, rowSpecs);
-          if (nUnknown > 0) {
-            var noticeText = specIncludeUnknown
-              ? '已包含 ' + nUnknown.toLocaleString('zh-CN') + ' 条未注明所选规格的报价'
-              : '已隐藏 ' + nUnknown.toLocaleString('zh-CN') + ' 条未注明所选规格的报价';
-            html += '<div class="spec-notice"><span>' + noticeText + '</span><button type="button" class="pill-btn' +
-              (specIncludeUnknown ? ' is-active' : '') + '" data-spec-unknown="1" aria-pressed="' +
-              (specIncludeUnknown ? 'true' : 'false') + '">包含未注明</button></div>';
+          if (!segs.length) { els.detailBoundary.innerHTML = ''; els.detailBoundary.hidden = true; return; }
+          els.detailBoundary.innerHTML = '<div class="boundary-bar">' + segs.join('') + '</div>';
+          els.detailBoundary.hidden = false;
+        }
+        // 「全部报价」视图的反悔段（任务 8：只含 clean 段）
+        function renderAllBoundary(baseRowsNoClean) {
+          var nClean = 0;
+          if (excludeRisky) {
+            for (var i = 0; i < baseRowsNoClean.length; i++) if (!isNormalOffer(baseRowsNoClean[i])) nClean++;
           }
-          if (d.hotwords && d.hotwords.length) {
-            var chips = '';
-            d.hotwords.forEach(function (hw) {
-              var active = specHotwords.indexOf(hw.word) !== -1;
-              chips += '<button type="button" class="pill-btn' + (active ? ' is-active' : '') + '" data-hotword="' + esc(hw.word) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(hw.word) + ' <span class="tab-count">' + (hw.count || 0).toLocaleString('zh-CN') + '</span></button>';
-            });
-            html += '<div class="spec-facet"><span class="spec-facet-label">高频词</span><div class="spec-facet-pills">' + chips + '</div></div>';
+          if (excludeRisky && nClean > 0) {
+            els.allBoundary.innerHTML = '<div class="boundary-bar"><span class="boundary-seg">已默认过滤 ' + nClean.toLocaleString('zh-CN') + ' 条拼车/镜像/异常低价 <button type="button" class="boundary-btn" data-boundary-clean="1">显示全部</button></span></div>';
+            els.allBoundary.hidden = false;
+          } else { els.allBoundary.innerHTML = ''; els.allBoundary.hidden = true; }
+        }
+        // 共享 pill 点击处理（抽屉区 2 / 快选 / 边界条共用；返回操作种类供调用方决定是否收起）
+        function handleSpecPillClick(btn) {
+          var dim = btn.getAttribute('data-spec-dim');
+          var val = btn.getAttribute('data-spec-val');
+          var multi = btn.getAttribute('data-spec-multi');
+          var unknown = btn.getAttribute('data-spec-unknown');
+          if (dim !== null && val !== null) {
+            var facet = facetById(dim);
+            if (!facet) return null;
+            if (facet.select === 'multi_and') {
+              var arr = Array.isArray(specSel[dim]) ? specSel[dim].slice() : [];
+              var ix = arr.indexOf(val);
+              if (ix !== -1) arr.splice(ix, 1); else arr.push(val);
+              if (arr.length) specSel[dim] = arr; else delete specSel[dim];
+            } else {
+              if (specSel[dim] !== undefined && String(specSel[dim]) === String(val)) {
+                delete specSel[dim];
+                if (facet.multi_tier_toggle) specIncludeMulti = false;
+              } else {
+                specSel[dim] = val;
+              }
+            }
+            if (!hasSpecSelection()) specIncludeUnknown = false;
+            renderAll(false);
+            return { kind: facet.select === 'multi_and' ? 'multi' : 'single', dim: dim, val: val };
+          } else if (multi !== null) {
+            specIncludeMulti = !specIncludeMulti;
+            renderAll(false);
+            return { kind: 'toggle', multi: multi };
+          } else if (unknown !== null) {
+            specIncludeUnknown = !specIncludeUnknown;
+            renderAll(false);
+            return { kind: 'toggle', unknown: '1' };
           }
-          els.detailSpecFilters.innerHTML = html;
-          applySpecFiltersVisibility();
+          return null;
+        }
+        function refocusSpecButton(container, refocus) {
+          if (!container || !refocus) return;
+          var btns = container.querySelectorAll('button');
+          for (var i = 0; i < btns.length; i++) {
+            var b = btns[i];
+            var match = false;
+            if (refocus.dim) match = b.getAttribute('data-spec-dim') === refocus.dim && b.getAttribute('data-spec-val') === refocus.val;
+            else if (refocus.multi) match = b.getAttribute('data-spec-multi') === refocus.multi;
+            else if (refocus.unknown) match = b.getAttribute('data-spec-unknown') === refocus.unknown;
+            if (match) { b.focus(); break; }
+          }
+        }
+        function countSpecRows() {
+          if (!lastSpecBase) return 0;
+          var n = 0;
+          for (var i = 0; i < lastSpecBase.rows.length; i++) if (specRowPass(lastSpecBase.specs[i], lastSpecBase.rows[i])) n++;
+          return n;
+        }
+        // 单维快选（任务 4）
+        function openDimSheet(dimId) {
+          var facet = facetById(dimId);
+          if (!facet || !lastSpecBase) return;
+          dimSheetDim = dimId;
+          renderDimSheet();
+          els.dimSheet.hidden = false;
+          document.body.style.overflow = 'hidden';
+          var cap = els.detailDimCapsules.querySelector('[data-dim-capsule="' + dimId + '"]');
+          if (cap) cap.setAttribute('aria-expanded', 'true');
+          var first = els.dimSheetBody.querySelector('.pill-btn:not([disabled])');
+          if (first) first.focus();
+        }
+        function closeDimSheet(refocusDimId) {
+          var closingId = refocusDimId || dimSheetDim;
+          els.dimSheet.hidden = true;
+          document.body.style.overflow = '';
+          dimSheetDim = null;
+          if (closingId) {
+            var cap = els.detailDimCapsules.querySelector('[data-dim-capsule="' + closingId + '"]');
+            if (cap) cap.setAttribute('aria-expanded', 'false');
+          }
+          if (refocusDimId) {
+            var cap = els.detailDimCapsules.querySelector('[data-dim-capsule="' + refocusDimId + '"]');
+            if (cap) cap.focus();
+          }
+        }
+        function renderDimSheet() {
+          if (!dimSheetDim || !lastSpecBase) return;
+          var facet = facetById(dimSheetDim);
+          if (!facet) return;
+          els.dimSheetTitle.textContent = facet.label;
+          els.dimSheetBody.innerHTML = '<div class="spec-facet"><div class="spec-facet-pills">' +
+            specFacetPillsHtml(facet, lastSpecBase.rows, lastSpecBase.specs, { limit: 0 }) + '</div></div>';
+          els.dimSheetDone.textContent = '查看 ' + countSpecRows().toLocaleString('zh-CN') + ' 条报价';
         }
         function specTagsHtml(r) {
           var d = specsCache[detailSlug];
@@ -1871,9 +2275,9 @@
             category = prodAllRows[0].category || '';
           }
           var pMeta = getProductMeta(detailSlug, vendor, category);
-          els.detailBack.textContent = activeTab ? '‹ 返回 ' + activeTab : (pMeta.tab ? '‹ 返回 ' + pMeta.tab : '‹ 返回全部');
+          els.detailBack.textContent = '‹';
 
-          var baseRows = prodAllRows.filter(function (r) {
+          var baseRowsNoClean = prodAllRows.filter(function (r) {
             var kw = els.q.value.trim().toLowerCase();
             if (kw && !matchesKeyword(r, kw)) return false;
             if (els.inStock.checked && !(r.stock > 0)) return false;
@@ -1884,13 +2288,20 @@
             if (!isNaN(min) && r.price < min) return false;
             if (!isNaN(max) && r.price > max) return false;
             if (onlyWarranty && !hasWarranty(r.title)) return false;
-            if (excludeRisky && !isNormalOffer(r)) return false;
             return true;
           });
+          var baseRows = excludeRisky ? baseRowsNoClean.filter(function (r) { return isNormalOffer(r); }) : baseRowsNoClean;
           renderPlatformPills(els.detailPlatformPills, baseRows);
           var specBaseRows = activePlatform ? baseRows.filter(function (r) { return r.platform === activePlatform; }) : baseRows;
           var rowSpecs = specBaseRows.map(specFor);
-          renderSpecFilters(specBaseRows, rowSpecs);
+          var toggleFacet = null;
+          var sd = specsCache[detailSlug];
+          if (sd) sd.facets.forEach(function (f) { if (f.multi_tier_toggle) toggleFacet = f; });
+          lastSpecBase = { rows: specBaseRows, specs: rowSpecs, toggleFacet: toggleFacet };
+          renderDrawerSpecFilters(specBaseRows, rowSpecs);
+          renderDimCapsules();
+          renderDetailBoundary(baseRowsNoClean, specBaseRows, rowSpecs, toggleFacet);
+          renderSourceDrawerPills();
           var rows = specBaseRows.filter(function (r, i) { return specRowPass(rowSpecs[i], r); });
           els.drawerDone.textContent = '查看 ' + rows.length.toLocaleString('zh-CN') + ' 条报价';
 
@@ -2079,21 +2490,38 @@
           // 规格筛选状态：切商品/离开详情页时重置（覆盖返回列表 / 切 tab / popstate / 详情页间切换）
           if (viewMode !== 'detail' && lastSpecSlug !== '') {
             lastSpecSlug = '';
-            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false; specHotwords = [];
-            if (!specFiltersUserSet) specFiltersExpanded = defaultSpecExpanded();
+            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false;
+            dimOrderCache = {};
+            drawerExpandedDims = {}; drawerPillsExpanded = {};
+            drawerCollapsedDims = {}; drawerOpen = false;
+            closeDimSheet(); closeDrawer();
           } else if (viewMode === 'detail' && lastSpecSlug !== detailSlug) {
             lastSpecSlug = detailSlug;
-            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false; specHotwords = [];
-            if (!specFiltersUserSet) specFiltersExpanded = defaultSpecExpanded();
+            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false;
+            dimOrderCache = {};
+            drawerExpandedDims = {}; drawerPillsExpanded = {};
+            drawerCollapsedDims = {}; drawerOpen = false;
+            closeDimSheet(); closeDrawer();
           }
+          document.body.classList.toggle('in-detail', viewMode === 'detail');
+          // B1 终审：非详情页抽屉不得残留详情区的维度与平台——区 2 隐藏并清空，区 4 平台块隐藏；
+          // 详情页由 renderDetailView 每轮重填区 4、renderDrawerSpecFilters 重填区 2
+          if (viewMode !== 'detail') {
+            els.drawerZone2.hidden = true;
+            els.drawerSpecFilters.innerHTML = '';
+            els.drawerPlatformBlock.hidden = true;
+          } else {
+            els.drawerPlatformBlock.hidden = false;
+          }
+          syncDrawerMode();
           renderPrimaryTabs();
           renderSubPills();
           paintModeControls();
-          updateFilterBadges();
-          renderActiveChips();
           if (viewMode === 'detail' && detailSlug) renderDetailView();
           else if (viewMode === 'all') renderAllOffersView(keepPage);
           else renderProductsView();
+          updateFilterBadges();
+          renderActiveChips();
         }
 
         // 导航与状态变更动作
@@ -2114,7 +2542,7 @@
             expandedShops = {};
             activePlatform = '';
             onlyWarranty = false;
-            excludeRisky = false;
+            excludeRisky = true;
           }
           detailSourceView = viewMode === 'detail' ? detailSourceView : viewMode;
           detailSlug = slug;
@@ -2130,22 +2558,50 @@
           detailSlug = '';
           activePlatform = '';
           onlyWarranty = false;
-          excludeRisky = false;
+          excludeRisky = true;
           viewMode = targetMode === 'all' ? 'all' : 'products';
           syncUrl(pushHistory !== false);
           renderAll(false);
         }
 
+        // 桌面详情页（≥1024px）下抽屉为常驻左栏，不再是模态弹层（任务 6）
+        function isDesktopDetail() {
+          return viewMode === 'detail' && window.matchMedia && window.matchMedia('(min-width: 1024px)').matches;
+        }
+        function syncDrawerMode() {
+          if (isDesktopDetail()) {
+            els.drawer.hidden = false;
+            els.drawer.removeAttribute('aria-modal');
+            if (els.dimSheet.hidden) document.body.style.overflow = '';
+          } else {
+            els.drawer.hidden = !drawerOpen;
+            els.drawer.setAttribute('aria-modal', 'true');
+          }
+        }
+
         // 单层筛选抽屉控制
         function openDrawer() {
+          if (isDesktopDetail()) return;
+          // B1 终审：非详情页开抽屉时同样清掉区 2 残留与区 4 平台块（renderAll 已清，此处防直接调用路径）
+          if (viewMode !== 'detail') {
+            els.drawerZone2.hidden = true;
+            els.drawerSpecFilters.innerHTML = '';
+            els.drawerPlatformBlock.hidden = true;
+          }
+          lastDrawerTrigger = document.activeElement;
           renderSourceDrawerPills();
+          drawerOpen = true;
           els.drawer.hidden = false;
           document.body.style.overflow = 'hidden';
           els.drawerClose.focus();
         }
         function closeDrawer() {
+          if (isDesktopDetail()) return;
+          drawerOpen = false;
           els.drawer.hidden = true;
           document.body.style.overflow = '';
+          if (lastDrawerTrigger && lastDrawerTrigger.focus) lastDrawerTrigger.focus();
+          lastDrawerTrigger = null;
         }
 
         // 数据加载与统计
@@ -2281,7 +2737,7 @@
           setRefreshing(true);
           if (!isRefresh) { els.loading.hidden = false; els.loading.textContent = '正在加载报价数据…'; }
           var seq = ++loadSeq;
-          if (isRefresh) { specsCache = {}; specsLoading = {}; }
+          if (isRefresh) { specsCache = {}; specsLoading = {}; dimOrderCache = {}; }
           try {
             var data;
             // GitHub Pages 布局：清单在根目录 data.json；空间构建里清单在 assets/ 下，
@@ -2419,61 +2875,133 @@
         }
         els.allPlatformPills.addEventListener('click', handlePlatformPillClick);
         els.detailPlatformPills.addEventListener('click', handlePlatformPillClick);
-        els.specFilterToggle.addEventListener('click', function () {
-          specFiltersExpanded = !specFiltersExpanded;
-          specFiltersUserSet = true;
-          applySpecFiltersVisibility();
+        // 首屏维度胶囊：点胶囊开快选，点 × 取消该维；无 sidecar 时平台/质保胶囊
+        // 维度胶囊条：方向键横向移动焦点（plan §2：与 Jakub MEDIUM 的 Tab 键盘导航同一模式）
+        els.detailDimCapsules.addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+          var btns = Array.prototype.filter.call(els.detailDimCapsules.querySelectorAll('.pill-btn'), function (b) { return !b.disabled; });
+          var ix = btns.indexOf(document.activeElement);
+          if (ix === -1) return;
+          e.preventDefault();
+          var next = null;
+          if (e.key === 'ArrowRight') next = btns[(ix + 1) % btns.length];
+          else if (e.key === 'ArrowLeft') next = btns[(ix - 1 + btns.length) % btns.length];
+          else if (e.key === 'Home') next = btns[0];
+          else next = btns[btns.length - 1];
+          if (next) next.focus();
         });
-        els.detailSpecFilters.addEventListener('click', function (e) {
+        els.detailDimCapsules.addEventListener('click', function (e) {
+          var clearBtn = e.target && e.target.closest ? e.target.closest('[data-dim-clear]') : null;
+          if (clearBtn) {
+            var dimId = clearBtn.getAttribute('data-dim-clear');
+            delete specSel[dimId];
+            var cf = facetById(dimId);
+            if (cf && cf.multi_tier_toggle) specIncludeMulti = false;
+            if (!hasSpecSelection()) specIncludeUnknown = false;
+            renderAll(false);
+            return;
+          }
+          var cap = e.target && e.target.closest ? e.target.closest('[data-dim-capsule]') : null;
+          if (cap) { openDimSheet(cap.getAttribute('data-dim-capsule')); return; }
+          if (e.target && e.target.closest && e.target.closest('[data-dim-platform]')) {
+            openDrawer();
+            els.drawerZone4Acc.classList.add('open');
+            var accBody = els.drawerZone4Acc.querySelector('.drawer-acc-body');
+            if (accBody) accBody.scrollIntoView({ block: 'nearest' });
+            return;
+          }
+          if (e.target && e.target.closest && e.target.closest('[data-dim-warranty]')) {
+            onlyWarranty = !onlyWarranty;
+            renderAll(false);
+            return;
+          }
+        });
+        // 抽屉手风琴开关（区 2 各维度 + 区 4 更多）
+        els.drawer.addEventListener('click', function (e) {
+          var accBtn = e.target && e.target.closest ? e.target.closest('[data-acc-toggle]') : null;
+          if (!accBtn) return;
+          var accDimId = accBtn.getAttribute('data-acc-toggle');
+          var acc = accBtn.closest('.drawer-acc');
+          if (!acc) return;
+          var nowOpen = !acc.classList.contains('open');
+          acc.classList.toggle('open', nowOpen);
+          if (accDimId !== 'more') {
+            if (nowOpen) { drawerExpandedDims[accDimId] = true; delete drawerCollapsedDims[accDimId]; }
+            else { delete drawerExpandedDims[accDimId]; drawerCollapsedDims[accDimId] = true; }
+          }
+        });
+        // 抽屉区 2：规格 pill + 展开其余项
+        els.drawerSpecFilters.addEventListener('click', function (e) {
+          var expBtn = e.target && e.target.closest ? e.target.closest('[data-spec-expand]') : null;
+          if (expBtn) {
+            var expDim = expBtn.getAttribute('data-spec-expand');
+            drawerPillsExpanded[expDim] = true;
+            if (lastSpecBase) renderDrawerSpecFilters(lastSpecBase.rows, lastSpecBase.specs);
+            return;
+          }
           var btn = e.target && e.target.closest ? e.target.closest('button') : null;
           if (!btn) return;
-          var dim = btn.getAttribute('data-spec-dim');
-          var val = btn.getAttribute('data-spec-val');
-          var multi = btn.getAttribute('data-spec-multi');
-          var unknown = btn.getAttribute('data-spec-unknown');
-          var hw = btn.getAttribute('data-hotword');
-          var refocus = null;
-          if (dim !== null && val !== null) {
-            var facet = facetById(dim);
-            if (!facet) return;
-            if (facet.select === 'multi_and') {
-              var arr = Array.isArray(specSel[dim]) ? specSel[dim].slice() : [];
-              var ix = arr.indexOf(val);
-              if (ix !== -1) arr.splice(ix, 1); else arr.push(val);
-              if (arr.length) specSel[dim] = arr; else delete specSel[dim];
-            } else {
-              if (specSel[dim] !== undefined && String(specSel[dim]) === String(val)) {
-                delete specSel[dim];
-                if (facet.multi_tier_toggle) specIncludeMulti = false;
-              } else {
-                specSel[dim] = val;
-              }
-            }
-            if (!hasSpecSelection()) specIncludeUnknown = false;
-            refocus = { dim: dim, val: val };
-          } else if (multi !== null) {
-            specIncludeMulti = !specIncludeMulti;
-            refocus = { multi: multi };
-          } else if (unknown !== null) {
-            specIncludeUnknown = !specIncludeUnknown;
-            refocus = { unknown: '1' };
-          } else if (hw !== null) {
-            var hix = specHotwords.indexOf(hw);
-            if (hix !== -1) specHotwords.splice(hix, 1); else specHotwords.push(hw);
-            refocus = { hotword: hw };
-          } else return;
+          var refocus = handleSpecPillClick(btn);
+          if (refocus) refocusSpecButton(els.drawerSpecFilters, refocus);
+        });
+        // 单维快选：点 pill（单选自动收起，多选即时刷新查看数）
+        els.dimSheetBody.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+          if (!btn) return;
+          var refocus = handleSpecPillClick(btn);
+          if (!refocus) return;
+          if (refocus.kind === 'single') { closeDimSheet(refocus.dim); return; }
+          renderDimSheet();
+          refocusSpecButton(els.dimSheetBody, refocus);
+        });
+        els.dimSheetClose.addEventListener('click', function () { closeDimSheet(dimSheetDim); });
+        els.dimSheetBackdrop.addEventListener('click', function () { closeDimSheet(dimSheetDim); });
+        els.dimSheetDone.addEventListener('click', function () { closeDimSheet(dimSheetDim); });
+        els.dimSheetReset.addEventListener('click', function () {
+          if (!dimSheetDim) return;
+          var dimId = dimSheetDim;
+          delete specSel[dimId];
+          var cf2 = facetById(dimId);
+          if (cf2 && cf2.multi_tier_toggle) specIncludeMulti = false;
+          if (!hasSpecSelection()) specIncludeUnknown = false;
           renderAll(false);
-          if (refocus) {
-            var btns = els.detailSpecFilters.querySelectorAll('button');
-            for (var i = 0; i < btns.length; i++) {
-              var b = btns[i];
-              var match = false;
-              if (refocus.dim) match = b.getAttribute('data-spec-dim') === refocus.dim && b.getAttribute('data-spec-val') === refocus.val;
-              else if (refocus.multi) match = b.getAttribute('data-spec-multi') === refocus.multi;
-              else if (refocus.unknown) match = b.getAttribute('data-spec-unknown') === refocus.unknown;
-              else if (refocus.hotword) match = b.getAttribute('data-hotword') === refocus.hotword;
-              if (match) { b.focus(); break; }
-            }
+          closeDimSheet(dimId);
+        });
+        // 结果边界条：反悔按钮 + 多档/未注明开关
+        function handleBoundaryClick(e) {
+          var cleanBtn = e.target && e.target.closest ? e.target.closest('[data-boundary-clean]') : null;
+          if (cleanBtn) {
+            excludeRisky = false;
+            syncUrl(false);
+            renderAll(false);
+            return;
+          }
+          var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+          if (!btn) return;
+          var refocus = handleSpecPillClick(btn);
+          if (refocus) refocusSpecButton(e.currentTarget, refocus);
+        }
+        els.detailBoundary.addEventListener('click', handleBoundaryClick);
+        els.allBoundary.addEventListener('click', handleBoundaryClick);
+        // 排序下拉胶囊（手机端）
+        els.sortDropdownBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = els.sortMenu.hidden;
+          els.sortMenu.hidden = !open;
+          els.sortDropdownBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        els.sortMenu.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('button[data-offer-sort]') : null;
+          if (!btn) return;
+          handleOfferSortClick(e);
+          els.sortMenu.hidden = true;
+          els.sortDropdownBtn.setAttribute('aria-expanded', 'false');
+          els.sortDropdownBtn.focus();
+        });
+        document.addEventListener('click', function (e) {
+          if (!els.sortMenu.hidden && !(e.target && e.target.closest && e.target.closest('.sort-drop'))) {
+            els.sortMenu.hidden = true;
+            els.sortDropdownBtn.setAttribute('aria-expanded', 'false');
           }
         });
 
@@ -2487,17 +3015,25 @@
         els.detailSortGroup.addEventListener('click', handleOfferSortClick);
 
         els.toggleWarranty.addEventListener('click', function () { onlyWarranty = !onlyWarranty; renderAll(false); });
-        els.toggleClean.addEventListener('click', function () { excludeRisky = !excludeRisky; renderAll(false); });
+        els.toggleClean.addEventListener('click', function () { excludeRisky = !excludeRisky; syncUrl(false); renderAll(false); });
+        els.drawerInStock.addEventListener('click', function () {
+          els.inStock.checked = !els.inStock.checked;
+          els.inStock.setAttribute('aria-checked', els.inStock.checked ? 'true' : 'false');
+          syncUrl(false);
+          renderAll(false);
+        });
 
         els.detailBack.addEventListener('click', function () { exitDetail(detailSourceView === 'all' ? 'all' : 'products', true); });
-        els.detailModeShop.addEventListener('click', function () {
-          if (detailGroupMode === 'shop') return;
-          detailGroupMode = 'shop'; detailLimit = 100; renderAll(false);
-        });
-        els.detailModeFlat.addEventListener('click', function () {
-          if (detailGroupMode === 'flat') return;
-          detailGroupMode = 'flat'; detailLimit = 100; renderAll(false);
-        });
+        function setDetailGroupMode(mode) {
+          if (detailGroupMode === mode) return;
+          detailGroupMode = mode; detailLimit = 100; renderAll(false);
+        }
+        els.detailModeShop.addEventListener('click', function () { setDetailGroupMode('shop'); });
+        els.detailModeFlat.addEventListener('click', function () { setDetailGroupMode('flat'); });
+        els.detailModeShopTb.addEventListener('click', function () { setDetailGroupMode('shop'); });
+        els.detailModeFlatTb.addEventListener('click', function () { setDetailGroupMode('flat'); });
+        els.detailModeShopIcon.addEventListener('click', function () { setDetailGroupMode('shop'); });
+        els.detailModeFlatIcon.addEventListener('click', function () { setDetailGroupMode('flat'); });
         els.detailMore.addEventListener('click', function () {
           detailLimit += (detailGroupMode === 'shop' ? 100 : 200);
           renderDetailView();
@@ -2530,8 +3066,8 @@
           handleExitClick(e);
         });
 
-        // 已激活筛选芯片清除
-        els.activeChips.addEventListener('click', function (e) {
+        // 已激活筛选芯片清除（详情页与目录页各一个容器，共用同一处理）
+        function handleChipClear(e) {
           var btn = e.target && e.target.closest ? e.target.closest('button[data-clear]') : null;
           if (!btn) return;
           var key = btn.getAttribute('data-clear');
@@ -2540,8 +3076,8 @@
             els.inStock.checked = true; els.inStock.setAttribute('aria-checked', 'true');
             activePlatform = ''; activeSource = '';
             els.drawerShop.value = ''; els.drawerPMin.value = ''; els.drawerPMax.value = '';
-            onlyWarranty = false; excludeRisky = false;
-            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false; specHotwords = [];
+            onlyWarranty = false; excludeRisky = true;
+            specSel = {}; specIncludeMulti = false; specIncludeUnknown = false;
             if (viewMode !== 'detail') { activeTab = ''; activeSub = ''; }
           } else if (key === 'q') { els.q.value = ''; els.qClear.hidden = true; }
           else if (key === 'tab') { activeTab = ''; activeSub = ''; }
@@ -2552,7 +3088,7 @@
           else if (key === 'shop') { els.drawerShop.value = ''; }
           else if (key === 'price') { els.drawerPMin.value = ''; els.drawerPMax.value = ''; }
           else if (key === 'warranty') { onlyWarranty = false; }
-          else if (key === 'clean') { excludeRisky = false; }
+          else if (key === 'clean') { excludeRisky = true; }
           else if (key === 'spec-multi') { specIncludeMulti = false; }
           else if (key === 'spec-unknown') { specIncludeUnknown = false; }
           else if (key.indexOf('spec-') === 0) {
@@ -2562,14 +3098,11 @@
             if (cf && cf.multi_tier_toggle) specIncludeMulti = false;
             if (!hasSpecSelection()) specIncludeUnknown = false;
           }
-          else if (key.indexOf('hotword:') === 0) {
-            var hw = key.slice(8);
-            var hix = specHotwords.indexOf(hw);
-            if (hix !== -1) specHotwords.splice(hix, 1);
-          }
           syncUrl(false);
           renderAll(false);
-        });
+        }
+        els.activeChips.addEventListener('click', handleChipClear);
+        els.detailActiveChips.addEventListener('click', handleChipClear);
 
         // 单层筛选抽屉事件
         els.detailFilterBtn.addEventListener('click', openDrawer);
@@ -2579,8 +3112,13 @@
         els.drawerDone.addEventListener('click', closeDrawer);
         els.drawerReset.addEventListener('click', function () {
           els.drawerShop.value = ''; els.drawerPMin.value = ''; els.drawerPMax.value = '';
-          activeSource = '';
+          activeSource = ''; activePlatform = '';
+          onlyWarranty = false;
+          specSel = {}; specIncludeMulti = false; specIncludeUnknown = false;
+          els.inStock.checked = true; els.inStock.setAttribute('aria-checked', 'true');
+          excludeRisky = true;
           renderSourceDrawerPills();
+          syncUrl(false);
           renderAll(false);
         });
         els.drawerSourcePills.addEventListener('click', function (e) {
@@ -2631,6 +3169,13 @@
         });
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && !exitDialog.hidden) { closeExit(); return; }
+          if (e.key === 'Escape' && !els.sortMenu.hidden) {
+            els.sortMenu.hidden = true;
+            els.sortDropdownBtn.setAttribute('aria-expanded', 'false');
+            els.sortDropdownBtn.focus();
+            return;
+          }
+          if (e.key === 'Escape' && !els.dimSheet.hidden) { closeDimSheet(dimSheetDim); return; }
           if (e.key === 'Escape' && !els.drawer.hidden) { closeDrawer(); return; }
           if (e.key === 'Tab' && !exitDialog.hidden) {
             var focusable = exitDialog.querySelectorAll('button, input, [href], select, textarea, [tabindex]:not([tabindex="-1"])');
@@ -2644,6 +3189,13 @@
           readUrlState();
           renderAll(false);
         });
+
+        if (window.matchMedia) {
+          var mqDesktop = window.matchMedia('(min-width: 1024px)');
+          var onMqChange = function () { syncDrawerMode(); renderActiveChips(); };
+          if (mqDesktop.addEventListener) mqDesktop.addEventListener('change', onMqChange);
+          else if (mqDesktop.addListener) mqDesktop.addListener(onMqChange);
+        }
 
         readUrlState();
         paintModeControls();
