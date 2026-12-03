@@ -577,7 +577,7 @@
           <button id="detail-back" type="button" class="top-back-btn" aria-label="返回全部">‹</button>
           <div class="search-box">
             <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input id="q" type="search" class="search-input" placeholder="搜商品、别名（白号 / 日抛 / Pro / 反重力）或店铺…" autocomplete="off" />
+            <input id="q" type="search" class="search-input" placeholder="搜商品、别名（白号 / 日抛 / Pro / 反重力）或店铺…" autocomplete="off" aria-label="搜索商品或店铺" />
             <button id="q-clear" type="button" class="search-clear" aria-label="清空搜索" hidden>×</button>
           </div>
           <label class="stock-pill">
@@ -1365,7 +1365,7 @@
               var dm = PRODUCT_CATALOG[detailSlug];
               active = dm ? dm.tab === t.id : (activeTab === t.id);
             }
-            html += '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" class="tab-btn' + (active ? ' is-active' : '') + '" data-tab="' + esc(t.id) + '">' +
+            html += '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" tabindex="' + (active ? '0' : '-1') + '" class="tab-btn' + (active ? ' is-active' : '') + '" data-tab="' + esc(t.id) + '">' +
               '<span>' + esc(t.label) + '</span>' +
               (cnt > 0 ? '<span class="tab-count">' + cnt + '</span>' : '') +
               '</button>';
@@ -2828,6 +2828,25 @@
           var btn = e.target && e.target.closest ? e.target.closest('button[data-tab]') : null;
           if (!btn) return;
           selectTab(btn.getAttribute('data-tab') || '', true);
+        });
+        // 一级 Tab：方向键横向切换（与详情页维度胶囊同一模式；selectTab 会重渲染，
+        // 切换后按 data-tab 找回重渲染后的新按钮并聚焦）
+        els.primaryTabs.addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+          var btns = els.primaryTabs.querySelectorAll('button[data-tab]');
+          var ix = Array.prototype.indexOf.call(btns, document.activeElement);
+          if (ix === -1) return;
+          e.preventDefault();
+          var next = null;
+          if (e.key === 'ArrowRight') next = btns[(ix + 1) % btns.length];
+          else if (e.key === 'ArrowLeft') next = btns[(ix - 1 + btns.length) % btns.length];
+          else if (e.key === 'Home') next = btns[0];
+          else next = btns[btns.length - 1];
+          if (!next) return;
+          var nextId = next.getAttribute('data-tab') || '';
+          selectTab(nextId, true);
+          var fresh = els.primaryTabs.querySelector('button[data-tab="' + nextId + '"]');
+          if (fresh) fresh.focus();
         });
         els.subPills.addEventListener('click', function (e) {
           var btn = e.target && e.target.closest ? e.target.closest('button[data-sub]') : null;
