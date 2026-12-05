@@ -1,17 +1,17 @@
 # AI 聚合比价 · 数据报告
 
-生成时间：2026-12-05T02:46:23+08:00 · 数据文件：`data.json`（同目录）
+生成时间：2026-12-05T08:46:27+08:00 · 数据文件：`data.json`（同目录）
 本报告所有数字均由 `data.json` 的 `items` 数组复算，复算方法见文末。
-元数据校验：meta.total=134461 与 items 实际行数=134461 一致。
+元数据校验：meta.total=134676 与 items 实际行数=134676 一致。
 
 ## 总览
 
-- 报价总行数：**134461**
-- 覆盖店铺数：**2002**（按 平台+店铺标识 去重）
+- 报价总行数：**134676**
+- 覆盖店铺数：**2006**（按 平台+店铺标识 去重）
 - 分类数：**42**
 - 厂商数：**26**
 - 价格区间：¥0.00088 ~ ¥99999
-- 数据观察时间：AI价网 2026-11-19T18:27:39+08:00；BiWu 2026-11-19T18:28:10+08:00；水獭 2026-11-14T12:37:00+08:00（5 天前缓存，见口径说明）；PriceAI 2026-11-19T20:56:00+08:00；CardNav 2026-12-05T02:15:38+08:00
+- 数据观察时间：AI价网 2026-11-19T18:27:39+08:00；BiWu 2026-11-19T18:28:10+08:00；水獭 2026-11-14T12:37:00+08:00（5 天前缓存，见口径说明）；PriceAI 2026-11-19T20:56:00+08:00；CardNav 2026-12-05T08:17:40+08:00
 
 ## 各源净增
 
@@ -84,7 +84,8 @@
 | PriceAI | 322 | 47 | 265 | 10 | 0 |
 | PriceAI | 322 | 38 | 274 | 10 | 0 |
 | PriceAI | 323 | 32 | 282 | 9 | 0 |
-| CardNav | 55181 | 11054 | 43933 | 151 | 0 |
+| PriceAI | 322 | 17 | 296 | 9 | 0 |
+| CardNav | 55260 | 11130 | 43935 | 151 | 0 |
 
 - 去重键：平台 + 店铺标识 + 标题 + 价格（无商品标识时的 fallback）；冲突时保留观察时间最新的一行。
 - PriceAI 14 条去重中，13 条以更新鲜的 PriceAI 行替换了同款旧行（BiWu 5、AI价网 8），1 条为快照内重复；PriceAI 行现存 315 行。9 条无效为 5 条 ¥0 价 + 4 条已过期报价。
@@ -99,9 +100,9 @@
 
 | 平台 | 行数 | 占比 | 店铺数 |
 |---|---|---|---|
-| wzyp | 88606 | 65.9% | 1012 |
-| 自建站 | 25919 | 19.3% | 455 |
-| 16688 | 16434 | 12.2% | 401 |
+| wzyp | 88652 | 65.8% | 1013 |
+| 自建站 | 26082 | 19.4% | 457 |
+| 16688 | 16440 | 12.2% | 402 |
 | 云猫 | 2945 | 2.2% | 102 |
 | Kami | 434 | 0.3% | 11 |
 | 独角数卡 | 103 | 0.1% | 6 |
@@ -111,24 +112,24 @@
 
 | 状态 | 行数 | 占比 | 口径 |
 |---|---|---|---|
-| 有货 | 96544 | 71.8% | stock > 0（数字为件数；仅有有货标记的源记 1） |
-| 缺货 | 37822 | 28.1% | stock = 0 |
+| 有货 | 96737 | 71.8% | stock > 0（数字为件数；仅有有货标记的源记 1） |
+| 缺货 | 37844 | 28.1% | stock = 0 |
 | 库存未公开 | 95 | 0.1% | stock = -1 |
 
 ## 分类 Top 10
 
 | 分类 | 行数 |
 |---|---|
-| ChatGPT Team | 28741 |
-| ChatGPT Plus | 26096 |
-| ChatGPT Pro | 10336 |
-| 邮箱 | 9034 |
-| 接码 | 7895 |
+| ChatGPT Team | 28765 |
+| ChatGPT Plus | 26141 |
+| ChatGPT Pro | 10372 |
+| 邮箱 | 9041 |
+| 接码 | 7915 |
 | Gemini Pro | 7455 |
-| 其他 | 7334 |
-| Gemini Ultra | 4194 |
-| Muse AI | 4102 |
-| ChatGPT 账号 | 3594 |
+| 其他 | 7354 |
+| Gemini Ultra | 4207 |
+| Muse AI | 4110 |
+| ChatGPT 账号 | 3600 |
 
 ## 厂商分布
 
@@ -136,27 +137,27 @@ category（产品线）保留，新增 vendor（厂商）字段：同品牌商�
 
 | 厂商 | 行数 | 占比 | 包含的产品线 |
 |---|---|---|---|
-| OpenAI | 72051 | 53.6% | ChatGPT Go / ChatGPT Plus / ChatGPT Pro / ChatGPT Team / ChatGPT 账号 / Codex |
-| Google | 14753 | 11.0% | Gemini Plus / Gemini Pro / Gemini Ultra / Gemini 账号 |
-| 邮箱 | 9034 | 6.7% | 邮箱 |
-| 接码 | 7895 | 5.9% | 接码 |
-| 其他 | 7334 | 5.5% | 其他 |
-| Anthropic | 5919 | 4.4% | Claude Max 20x / Claude Max 5x / Claude Pro / Claude Team / Claude 账号 |
-| xAI | 4587 | 3.4% | Grok Plus / Grok Premium / Grok Super / Grok Ultra / Grok 账号 |
-| Muse AI | 4102 | 3.1% | Muse AI |
-| KYC | 1756 | 1.3% | KYC |
-| Apple ID | 1282 | 1.0% | Apple ID |
-| 中转站 | 1125 | 0.8% | 中转站 |
-| Telegram | 862 | 0.6% | Telegram |
-| TikTok | 608 | 0.5% | TikTok |
-| 虚拟卡 | 604 | 0.4% | 虚拟卡 |
+| OpenAI | 72171 | 53.6% | ChatGPT Go / ChatGPT Plus / ChatGPT Pro / ChatGPT Team / ChatGPT 账号 / Codex |
+| Google | 14769 | 11.0% | Gemini Plus / Gemini Pro / Gemini Ultra / Gemini 账号 |
+| 邮箱 | 9041 | 6.7% | 邮箱 |
+| 接码 | 7915 | 5.9% | 接码 |
+| 其他 | 7354 | 5.5% | 其他 |
+| Anthropic | 5920 | 4.4% | Claude Max 20x / Claude Max 5x / Claude Pro / Claude Team / Claude 账号 |
+| xAI | 4592 | 3.4% | Grok Plus / Grok Premium / Grok Super / Grok Ultra / Grok 账号 |
+| Muse AI | 4110 | 3.1% | Muse AI |
+| KYC | 1757 | 1.3% | KYC |
+| Apple ID | 1286 | 1.0% | Apple ID |
+| 中转站 | 1127 | 0.8% | 中转站 |
+| Telegram | 863 | 0.6% | Telegram |
+| TikTok | 609 | 0.5% | TikTok |
+| 虚拟卡 | 605 | 0.4% | 虚拟卡 |
+| Kiro | 560 | 0.4% | Kiro |
 | Cursor | 558 | 0.4% | Cursor |
-| Kiro | 557 | 0.4% | Kiro |
-| 即梦 | 530 | 0.4% | 即梦 |
-| X | 398 | 0.3% | X |
+| 即梦 | 531 | 0.4% | 即梦 |
+| X | 401 | 0.3% | X |
 | Notion | 210 | 0.2% | Notion |
 | 多邻国 | 95 | 0.1% | 多邻国 |
-| 礼品卡 | 73 | 0.1% | 礼品卡 |
+| 礼品卡 | 74 | 0.1% | 礼品卡 |
 | Suno | 63 | 0.0% | Suno |
 | Perplexity | 43 | 0.0% | Perplexity |
 | Microsoft | 14 | 0.0% | Copilot |
@@ -165,76 +166,76 @@ category（产品线）保留，新增 vendor（厂商）字段：同品牌商�
 
 ## 标准商品分布
 
-标准商品由 `product`（slug）+ `product_label` 标识，当前共 77 个标准商品（`vendor` 与 `category` 均按 `product_map.json` 口径同步对齐）。三路归类：CardNav 行按 `item_url` 回查原始 `autoCategory` 并按标题细化；PriceAI 行按 `(标题, 价格, 店名)` 回查快照 `top_offers`；其余按 `category` 基线 + 标题关键词。当前 `other-product` 共 6491 行（4.8%），主要为 CapCut、Runway、Kling、Figma 等非核心长尾商品与杂项标题。
+标准商品由 `product`（slug）+ `product_label` 标识，当前共 77 个标准商品（`vendor` 与 `category` 均按 `product_map.json` 口径同步对齐）。三路归类：CardNav 行按 `item_url` 回查原始 `autoCategory` 并按标题细化；PriceAI 行按 `(标题, 价格, 店名)` 回查快照 `top_offers`；其余按 `category` 基线 + 标题关键词。当前 `other-product` 共 6508 行（4.8%），主要为 CapCut、Runway、Kling、Figma 等非核心长尾商品与杂项标题。
 
 | 标准商品 | 行数 | 占比 |
 |---|---|---|
-| ChatGPT Plus 试用订阅 (`chatgpt-plus`) | 22999 | 17.1% |
-| ChatGPT Team 10x (`chatgpt-team-10x`) | 16697 | 12.4% |
-| ChatGPT Team 5x (`chatgpt-team-5x`) | 9095 | 6.8% |
-| 其他商品 (`other-product`) | 6491 | 4.8% |
-| Gmail / Google 邮箱 (`gmail-account`) | 5021 | 3.7% |
-| ChatGPT Pro 100刀档 代充 (`chatgpt-pro-100`) | 4689 | 3.5% |
-| OpenAI / ChatGPT 接码 (`sms-openai`) | 4612 | 3.4% |
-| Gemini Pro 充值/开通 (`gemini-pro`) | 4166 | 3.1% |
-| Muse AI 账号 (`muse-ai-account`) | 4102 | 3.1% |
-| ChatGPT 普号 (`chatgpt-free-account`) | 3594 | 2.7% |
-| Gemini Pro 成品号 (`gemini-pro-account`) | 3289 | 2.4% |
-| ChatGPT Pro 200刀档 代充 (`chatgpt-pro-200`) | 3284 | 2.4% |
-| ChatGPT Plus 正价代充 (`chatgpt-plus-recharge`) | 3097 | 2.3% |
-| ChatGPT Team (`chatgpt-team`) | 2949 | 2.2% |
+| ChatGPT Plus 试用订阅 (`chatgpt-plus`) | 23039 | 17.1% |
+| ChatGPT Team 10x (`chatgpt-team-10x`) | 16717 | 12.4% |
+| ChatGPT Team 5x (`chatgpt-team-5x`) | 9098 | 6.8% |
+| 其他商品 (`other-product`) | 6508 | 4.8% |
+| Gmail / Google 邮箱 (`gmail-account`) | 5019 | 3.7% |
+| ChatGPT Pro 100刀档 代充 (`chatgpt-pro-100`) | 4707 | 3.5% |
+| OpenAI / ChatGPT 接码 (`sms-openai`) | 4624 | 3.4% |
+| Gemini Pro 充值/开通 (`gemini-pro`) | 4163 | 3.1% |
+| Muse AI 账号 (`muse-ai-account`) | 4110 | 3.1% |
+| ChatGPT 普号 (`chatgpt-free-account`) | 3600 | 2.7% |
+| ChatGPT Pro 200刀档 代充 (`chatgpt-pro-200`) | 3296 | 2.4% |
+| Gemini Pro 成品号 (`gemini-pro-account`) | 3292 | 2.4% |
+| ChatGPT Plus 正价代充 (`chatgpt-plus-recharge`) | 3102 | 2.3% |
+| ChatGPT Team (`chatgpt-team`) | 2950 | 2.2% |
 | Google AI Ultra 20x (`gemini-ultra-20x`) | 2397 | 1.8% |
-| Gemini 账号 (`gemini-account`) | 2259 | 1.7% |
-| Outlook / Hotmail 邮箱 (`outlook-account`) | 2180 | 1.6% |
-| Codex 额度充值 (`codex-credits`) | 2176 | 1.6% |
-| Claude 普号 / 兑换号 (`claude-account`) | 1895 | 1.4% |
-| Google AI Ultra 5x (`gemini-ultra-5x`) | 1797 | 1.3% |
-| 真人 / KYC 验证 (`kyc`) | 1752 | 1.3% |
-| ChatGPT Pro 500刀档 代充 (`chatgpt-pro-500`) | 1607 | 1.2% |
-| Apple ID / 苹果账号 (`apple-id-account`) | 1282 | 1.0% |
-| Grok Super (`grok-super`) | 1155 | 0.9% |
-| 中转站 / API 网关 (`api-gateway`) | 1125 | 0.8% |
-| ChatGPT Go (`chatgpt-go`) | 1092 | 0.8% |
-| Grok Premium (`grok-premium`) | 1070 | 0.8% |
+| Gemini 账号 (`gemini-account`) | 2262 | 1.7% |
+| Codex 额度充值 (`codex-credits`) | 2182 | 1.6% |
+| Outlook / Hotmail 邮箱 (`outlook-account`) | 2182 | 1.6% |
+| Claude 普号 / 兑换号 (`claude-account`) | 1896 | 1.4% |
+| Google AI Ultra 5x (`gemini-ultra-5x`) | 1810 | 1.3% |
+| 真人 / KYC 验证 (`kyc`) | 1753 | 1.3% |
+| ChatGPT Pro 500刀档 代充 (`chatgpt-pro-500`) | 1613 | 1.2% |
+| Apple ID / 苹果账号 (`apple-id-account`) | 1286 | 1.0% |
+| Grok Super (`grok-super`) | 1156 | 0.9% |
+| 中转站 / API 网关 (`api-gateway`) | 1127 | 0.8% |
+| ChatGPT Go (`chatgpt-go`) | 1095 | 0.8% |
+| Grok Premium (`grok-premium`) | 1068 | 0.8% |
 | 通用接码 (`sms-generic`) | 1054 | 0.8% |
 | Claude Pro 成品号 (`claude-pro-account`) | 989 | 0.7% |
 | Claude Pro 代充 (`claude-pro`) | 968 | 0.7% |
-| Grok Ultra (`grok-ultra`) | 945 | 0.7% |
-| iCloud 邮箱 (`icloud-email`) | 920 | 0.7% |
+| Grok Ultra (`grok-ultra`) | 948 | 0.7% |
+| iCloud 邮箱 (`icloud-email`) | 922 | 0.7% |
 | Gemini Plus (`gemini-plus`) | 845 | 0.6% |
-| Telegram 账号 (`telegram-account`) | 814 | 0.6% |
-| Grok Plus (`grok-plus`) | 807 | 0.6% |
-| 其他邮箱 (`email-account`) | 784 | 0.6% |
-| 社媒账号 (`social-media-account`) | 757 | 0.6% |
-| Google / Gemini 接码 (`sms-google`) | 756 | 0.6% |
-| Claude Max 5x 代充 (`claude-max-5x`) | 741 | 0.6% |
-| Grok 普号 / 体验号 (`grok-account`) | 610 | 0.5% |
-| Claude Max 20x 代充 (`claude-max-20x`) | 609 | 0.5% |
-| TikTok 账号 (`tiktok-account`) | 608 | 0.5% |
-| 虚拟卡 (`virtual-card`) | 604 | 0.4% |
-| Claude / Anthropic 接码 (`sms-claude`) | 551 | 0.4% |
-| Dreamina / 即梦 (`dreamina-account`) | 530 | 0.4% |
+| Telegram 账号 (`telegram-account`) | 815 | 0.6% |
+| Grok Plus (`grok-plus`) | 809 | 0.6% |
+| 其他邮箱 (`email-account`) | 788 | 0.6% |
+| 社媒账号 (`social-media-account`) | 760 | 0.6% |
+| Google / Gemini 接码 (`sms-google`) | 757 | 0.6% |
+| Claude Max 5x 代充 (`claude-max-5x`) | 738 | 0.5% |
+| Claude Max 20x 代充 (`claude-max-20x`) | 612 | 0.5% |
+| Grok 普号 / 体验号 (`grok-account`) | 611 | 0.5% |
+| TikTok 账号 (`tiktok-account`) | 609 | 0.5% |
+| 虚拟卡 (`virtual-card`) | 605 | 0.4% |
+| Claude / Anthropic 接码 (`sms-claude`) | 555 | 0.4% |
+| Dreamina / 即梦 (`dreamina-account`) | 531 | 0.4% |
 | ChatGPT Pro 100刀档 成品号 (`chatgpt-pro-100-account`) | 391 | 0.3% |
-| X / 推特账号 (`x-account`) | 358 | 0.3% |
-| Kiro Pro / 额度号 (`kiro-pro`) | 356 | 0.3% |
+| X / 推特账号 (`x-account`) | 361 | 0.3% |
+| Kiro Pro / 额度号 (`kiro-pro`) | 359 | 0.3% |
 | Claude Max 5x 成品号 (`claude-max-5x-account`) | 331 | 0.2% |
 | Meta / Muse 接码 (`sms-muse`) | 324 | 0.2% |
 | Claude Max 20x 成品号 (`claude-max-20x-account`) | 311 | 0.2% |
-| Cursor 接码 (`sms-cursor`) | 284 | 0.2% |
+| Cursor 接码 (`sms-cursor`) | 285 | 0.2% |
 | ChatGPT Pro 200刀档 成品号 (`chatgpt-pro-200-account`) | 234 | 0.2% |
 | Notion 商业版 (`notion-business`) | 210 | 0.2% |
 | Cursor 账号 (`cursor-account`) | 209 | 0.2% |
 | Kiro 普号 / Free (`kiro-account`) | 201 | 0.1% |
-| Instagram / Threads 接码 (`sms-instagram`) | 185 | 0.1% |
+| Instagram / Threads 接码 (`sms-instagram`) | 186 | 0.1% |
 | Cursor Ultra (`cursor-ultra`) | 149 | 0.1% |
 | ChatGPT Pro 500刀档 成品号 (`chatgpt-pro-500-account`) | 131 | 0.1% |
-| 教育邮箱 (`education-email`) | 129 | 0.1% |
-| PayPal 接码 (`sms-paypal`) | 129 | 0.1% |
+| 教育邮箱 (`education-email`) | 130 | 0.1% |
+| PayPal 接码 (`sms-paypal`) | 130 | 0.1% |
 | Cursor Pro (`cursor-pro`) | 108 | 0.1% |
 | 多邻国 Super 会员 (`duolingo-super`) | 95 | 0.1% |
 | Cursor Free (`cursor-free`) | 92 | 0.1% |
 | 提链卡密 (`topup-card`) | 86 | 0.1% |
-| 礼品卡 (`gift-card`) | 73 | 0.1% |
+| 礼品卡 (`gift-card`) | 74 | 0.1% |
 | Claude Team Standard (`claude-team-standard`) | 67 | 0.0% |
 | Suno 账号 (`suno-account`) | 63 | 0.0% |
 | Telegram Premium / Pro 会员 (`telegram-premium`) | 48 | 0.0% |
@@ -278,16 +279,13 @@ Counter('有货' if r['stock'] > 0 else ('缺货' if r['stock'] == 0 else '库�
 
 ## 规格漂移
 
-生成时间：2026-12-04T18:46:28.394834Z · specs_stale：False · 连续失败：0
-
-### 告警
-
-- chatgpt-team-10x/seat `unknown_rate_up`：新增标题未知率 0.00%->6.90%
+生成时间：2026-12-05T00:46:31.343745Z · specs_stale：False · 连续失败：0
+本轮无漂移告警。
 
 | 品类 | 新增唯一标题 | LLM 调用 | 截断 | 待处理 | 全量覆盖率 | 上轮覆盖率 |
 |---|---|---|---|---|---|---|
-| chatgpt-plus | 17 | 1 | 0 | 0 | 0.8683 | 0.8683 |
-| chatgpt-team | 1 | 1 | 0 | 0 | 0.842 | 0.8422 |
-| chatgpt-team-10x | 29 | 3 | 0 | 0 | 0.9647 | 0.9649 |
-| chatgpt-team-5x | 11 | 1 | 0 | 0 | 0.9897 | 0.9896 |
-| gemini-pro-account | 8 | 1 | 0 | 0 | 0.9678 | 0.9676 |
+| chatgpt-plus | 5 | 1 | 0 | 0 | 0.8685 | 0.8683 |
+| chatgpt-team | 0 | 0 | 0 | 0 | 0.842 | 0.842 |
+| chatgpt-team-10x | 6 | 1 | 0 | 0 | 0.9648 | 0.9647 |
+| chatgpt-team-5x | 0 | 0 | 0 | 0 | 0.9897 | 0.9897 |
+| gemini-pro-account | 2 | 1 | 0 | 0 | 0.9678 | 0.9678 |
